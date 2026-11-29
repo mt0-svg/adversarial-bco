@@ -58,43 +58,4 @@ theorem lemmaFR : LemmaFR := by
   simp only [id_eq] at h1 h2
   rw [h1, h2, Kernel.const_apply]
 
-/-! ## Lemma NZ on a product -/
-
-/-- The noise on a product: conditioning `h(ω.2)` on `mX ⊗ m` gives the conditional expectation of `h` given `m`.
-The candidate is measurable in the product sigma-field of `mX` and `m`; on a set `S` of it, Fubini reduces the two
-set integrals to the slices of `S`, which are `m`-measurable. -/
-theorem lemmaNZProd : LemmaNZProd := by
-  intro X Y mX m mY γ ν _ _ h hm hint
-  have hle : MeasurableSpace.comap Prod.fst mX ⊔ MeasurableSpace.comap Prod.snd m ≤
-      @Prod.instMeasurableSpace X Y mX mY :=
-    sup_le le_sup_left ((MeasurableSpace.comap_mono hm).trans le_sup_right)
-  have hsnd : @Measurable (X × Y) Y (MeasurableSpace.comap Prod.fst mX ⊔ MeasurableSpace.comap Prod.snd m) m
-      Prod.snd := @measurable_snd X Y mX m
-  have hgm : StronglyMeasurable[MeasurableSpace.comap Prod.fst mX ⊔ MeasurableSpace.comap Prod.snd m]
-      (fun ω : X × Y => (ν[h | m]) ω.2) :=
-    (stronglyMeasurable_condExp (m := m) (μ := ν)).comp_measurable hsnd
-  have hcint : Integrable (ν[h | m]) ν := integrable_condExp
-  refine (ae_eq_condExp_of_forall_setIntegral_eq (μ := γ.prod ν) hle (hint.comp_snd γ)
-    (fun s _ _ => (hcint.comp_snd γ).integrableOn) (fun S hS _ => ?_) hgm.aestronglyMeasurable).symm
-  have hS' : @MeasurableSet (X × Y) (@Prod.instMeasurableSpace X Y mX mY) S := hle S hS
-  rw [← integral_indicator hS', ← integral_indicator hS', integral_prod _ ((hcint.comp_snd γ).indicator hS'),
-    integral_prod _ ((hint.comp_snd γ).indicator hS')]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-  have hsl : MeasurableSet[m] (Prod.mk x ⁻¹' S) := @measurable_prodMk_left X Y mX m x S hS
-  have e1 : (fun y => S.indicator (fun ω : X × Y => (ν[h | m]) ω.2) (x, y)) =
-      (Prod.mk x ⁻¹' S).indicator (ν[h | m]) := by
-    funext y; by_cases hy : (x, y) ∈ S <;> simp [Set.indicator, hy]
-  have e2 : (fun y => S.indicator (fun ω : X × Y => h ω.2) (x, y)) = (Prod.mk x ⁻¹' S).indicator h := by
-    funext y; by_cases hy : (x, y) ∈ S <;> simp [Set.indicator, hy]
-  beta_reduce
-  rw [e1, e2, integral_indicator (hm _ hsl), integral_indicator (hm _ hsl), setIntegral_condExp hm hint hsl]
-
-/-! ## DET -/
-
-/-- DET from its inputs: one epoch on every path, (F) or (N). -/
-theorem df2DetOf_holds : Df2DetOf := by
-  intro L1 W SI RH d n δ Kt ap π m hd hn hδ0 hδ1 heps hm1 hmn hbody hap hadm evG evY evLQ evSDF evDQ
-  exact (DetHyp.mk (DetBase.ofOPar (c := df2CtxAt d n δ Kt ap) L1 W SI hd hn hδ0 hδ1 rfl heps
-    (RH d n δ hd hn hδ0 hδ1 heps) hm1 hmn hbody (fun _ => hap) hadm) evG evY evLQ evSDF evDQ).epoch_ok
-
 end AdversarialBco.Poly

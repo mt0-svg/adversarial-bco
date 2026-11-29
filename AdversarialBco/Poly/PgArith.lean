@@ -111,19 +111,6 @@ def PgCounts : Prop :=
       12 * (5 / 4 * pgLD ρ ^ 2 * (2 * d * (d + 3))) / (pgTaub d ρ / 8) ^ 2 ≤ pgNTreal d ρ ∧
       12 * (5 / 4 * pgLD ρ ^ 2 * (2 * d * (d + 1) * (d + 5))) / (pgKappa / (16 * d)) ^ 2 ≤ pgNTreal d ρ
 
-/-- The size of `N` (the theorem PG-core, sizes): `N ≤ 16 Δ² G²/e_h² + 1 ≤ 1.8e11 d^{10} ρ^6 log³(1 + ρ)`. -/
-def PgNSize : Prop :=
-  ∀ d ρ : ℝ, 1 ≤ d → 1 ≤ ρ → pgNreal d ρ + 1 ≤ 1.8e11 * d ^ 10 * ρ ^ 6 * Real.log (1 + ρ) ^ 3
-
-/-- The size of `n_T`: `n_T ≤ n_T(real) + 1 ≤ 3.7e6 d^5 ρ² log(1 + ρ)`. -/
-def PgNTSize : Prop :=
-  ∀ d ρ : ℝ, 1 ≤ d → 1 ≤ ρ → pgNTreal d ρ + 1 ≤ 3.7e6 * d ^ 5 * ρ ^ 2 * Real.log (1 + ρ)
-
-/-- The number of bisection steps: `j ≤ log₂(ρ/η) + 1 ≤ 19 + 4 log₂ d + 5.5 log₂ ρ`. -/
-def PgBisectSteps : Prop :=
-  ∀ d ρ : ℝ, 1 ≤ d → 1 ≤ ρ →
-    Real.logb 2 (ρ / pgEta d ρ) + 1 ≤ 19 + 4 * Real.logb 2 d + 5.5 * Real.logb 2 ρ
-
 /-- The failure probability of the theorem PG-core: with `2^J ≥ 4/δ` and `δ' = δ/(2J)`,
 `J δ' + ((1 + δ')/2)^J ≤ 0.92 δ`. -/
 def PgFailure : Prop :=

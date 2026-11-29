@@ -14,7 +14,7 @@ public import AdversarialBco.Unified.ProgOSepUS
 /-!
 # ELL-O's SEP call with the blocks uniform in `d`
 
-`sepCallOD` is `sepCallO` (EllOSep.lean) on a SEP block meeting `SepBlockOKU` and a gauge block meeting
+`sepCallOD`: the SEP call of ELL-O on a SEP block meeting `SepBlockOKU` and a gauge block meeting
 `GaugeBlockOKU` (ProgOSepUS.lean, ProgOSepU.lean), whose texts do not depend on `d`: they read `d` in the register
 `0`. The test's data gives `d` there (`hT0`) and the test block keeps the register `0` (`hNt0`).
 -/

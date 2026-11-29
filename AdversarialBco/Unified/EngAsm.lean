@@ -23,7 +23,6 @@ namespace AdversarialBco.Unified.Eng
 
 open AdversarialBco AdversarialBco.Poly AdversarialBco.Unified.World AdversarialBco.Unified.BLO
 open AdversarialBco.Unified.Asm
-open AdversarialBco.Unified.BudK (BudOK)
 
 /-- `2^{-k_δ} < δ`. -/
 theorem two_inv_pow_lt {δ : ℚ} (h0 : 0 < δ) (h1 : δ < 1) : (2 : ℝ)⁻¹ ^ kDel δ < δ := by

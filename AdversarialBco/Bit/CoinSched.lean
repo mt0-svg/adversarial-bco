@@ -62,12 +62,6 @@ def pairOf (d : ℕ) : ℕ ⊕ ℕ → ℕ × ℕ
     if k % nBlk d + 1 = nBlk d then (cIdx d (k / nBlk d) (d + 1), cIdx d (k / nBlk d) (d + 2))
     else (cIdx d (k / nBlk d) (2 * (k % nBlk d)), cIdx d (k / nBlk d) (2 * (k % nBlk d) + 1))
 
-/-- The coins read before round `t`. -/
-def rdBefore (d K0 B t : ℕ) : Set ℕ := {j | j < blkStart d K0 B t 0}
-
-/-- The group of coin `j`: the two terms of the Gaussian stream of its block. -/
-def grp (d K0 B j : ℕ) : Set ℕ := {(pairOf d (blkOf K0 B j)).1, (pairOf d (blkOf K0 B j)).2}
-
 /-! ## The inverse Box-Muller map and the digits -/
 
 /-- The angle of `(x, y)` over `2π`, in `(0, 1]`. -/

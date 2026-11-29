@@ -10,7 +10,9 @@ public import AdversarialBco.Bit.Transfer.XBLSplit
 public import AdversarialBco.Bit.Transfer.XBLMag
 public import AdversarialBco.Bit.ApQ.FrameB
 public import AdversarialBco.Bit.BLEngine
-public import AdversarialBco.Conj1.RunAd
+public import AdversarialBco.StatementConj1
+public import AdversarialBco.Poly.Df2Run
+public import AdversarialBco.Poly.MachLang
 public import AdversarialBco.Bit.Transfer.XBLSetupBL
 public import AdversarialBco.Bit.Transfer.XBLMagLem
 

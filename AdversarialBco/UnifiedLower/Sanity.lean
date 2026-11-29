@@ -14,7 +14,7 @@ public import AdversarialBco.Unified.Sanity
 # Sanity checks of the statements `TheoremLowerU` and `TheoremLowerUProg` (StatementUnifiedLower.lean)
 
 The witnesses `lowerU_hyps_satisfiable` and `progU_hyps_satisfiable` are certified by Comparator in the configurations
-config-minimax-q.json and config-matched.json, against the challenges ChallengeMinimaxQ.lean and ChallengeMatched.lean.
+config-minimax-q.json and config-v25.json, against the challenges ChallengeMinimaxQ.lean and ChallengeV25.lean.
 
 * The hypotheses of `TheoremLowerU` hold for every `d` and `n` at the closed unit ball about `0` with the constant
   learner on `Unit` (`lowerU_hyps_satisfiable`).
@@ -23,6 +23,10 @@ config-minimax-q.json and config-matched.json, against the challenges ChallengeM
   `play (-1)`, `jmp 1`, which plays the point `0` (the centre; the denominator cell `-2` holds `0`) in every round
   and reads no coin, with the windows `D = D' = 0`, on every world and for every oracle (`progU_hyps_satisfiable`).
 * Every body of `TheoremUnified` is a body of `BodyU` (`bodyU_of_unified`).
+* The constant loss `1/2` is a strategy of `StratsLowU K n r0` on a convex `K` (`halfStrat`, `halfStrat_mem`), and
+  the regret against a constant loss is `0` on a nonempty `K` (`regretPts_const`); V25/Sanity.lean uses them.
+* The constant loss `1/2` is a strategy of `StratsLowU K n r0` on a convex `K` (`halfStrat`, `halfStrat_mem`), and
+  the regret against a constant loss is `0` on a nonempty `K` (`regretPts_const`); V25/Sanity.lean uses them.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -34,6 +38,26 @@ open RealRAM (Strategy Strats regretPts)
 open Lower (Learner IsLearnerAd regretAd)
 
 /-! ## The constant loss -/
+
+/-- The regret against a constant loss is `0` on a nonempty `K`. -/
+theorem regretPts_const {d : ℕ} {K : Set (E d)} (hne : K.Nonempty) (c : ℝ) (x : ℕ → E d) (n : ℕ) :
+    regretPts K (fun _ _ => c) x n = 0 := by
+  unfold regretPts
+  rw [show (fun y : E d => ∑ t ∈ Finset.range n, (fun (_ : ℕ) (_ : E d) => c) t y) =
+      fun _ => ∑ t ∈ Finset.range n, c from rfl, hne.image_const, csInf_singleton, sub_self]
+
+/-- The constant strategy `1/2`. -/
+noncomputable def halfStrat (d : ℕ) : Strategy d := fun _ _ _ _ => 1 / 2
+
+/-- The constant strategy `1/2` is a strategy of the lower bound on every convex `K`, at every inner radius
+`r0 > 0`. -/
+theorem halfStrat_mem {d : ℕ} {K : Set (E d)} (hK : Convex ℝ K) (n : ℕ) {r0 : ℝ} (hr0 : 0 < r0) :
+    halfStrat d ∈ StratsLowU K n r0 := by
+  refine ⟨fun t _ => ⟨fun x o => ⟨convexOn_const _ hK, fun y _ => ⟨by norm_num [halfStrat], by norm_num [halfStrat]⟩⟩,
+    fun y _ => measurable_const⟩, fun t _ x o o' => ⟨rfl, fun y _ => ⟨by norm_num [halfStrat],
+      by norm_num [halfStrat]⟩, fun y z => ?_⟩⟩
+  simp only [halfStrat, sub_self, abs_zero]
+  positivity
 
 /-- The constant loss `c ∈ [0, 1]` with zero noise on the coin space is a noisy adversary, for every convex `K`, every
 `n` and all windows. -/

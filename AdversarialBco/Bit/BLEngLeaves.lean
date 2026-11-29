@@ -15,7 +15,7 @@ public import Mathlib
 The play scale `pt_ε(X) = max(1, gauge_K(X)/(1 - ε))` and the extension `ext_ε(X) = pt_ε(X) F(X/pt_ε(X))/2 +
 2 (pt_ε(X) - 1)/ε` of the learner on a convex body `K ⊇ B̄(0, 1)`: the gauge and `pt` are Lipschitz (`gauge_lip1`,
 `pt_lip`); Lemma MPAR (`pt_eps`, `ext_eps`); the shift of a coupled round (`ext_lip_shift`,
-with `tv_le` and `mpar_le` the bound of the coupling lemma by `κ0`); the regret transfer of one round (`play_gap`); the
+with `mpar_le` the bound of the coupling lemma by `κ0`); the regret transfer of one round (`play_gap`); the
 norm of
 a scalar matrix (`opN_smul_one`, BL's first state).
 -/
@@ -31,9 +31,6 @@ noncomputable def ptE {d : ℕ} (K : Set (E d)) (ε : ℝ) (X : E d) : ℝ := ma
 /-- `ext_ε(X) = pt_ε(X) F(X/pt_ε(X))/2 + 2 (pt_ε(X) - 1)/ε`. -/
 noncomputable def extE {d : ℕ} (K : Set (E d)) (ε : ℝ) (F : E d → ℝ) (X : E d) : ℝ :=
   ptE K ε X * F ((ptE K ε X)⁻¹ • X) / 2 + 2 * (ptE K ε X - 1) / ε
-
-/-- The bound of the total variation between two Gaussians, `(|r - 1| + |m|)/min(r, 1)`. -/
-noncomputable def tvB (m r : ℝ) : ℝ := (|r - 1| + |m|) / min r 1
 
 theorem gauge_lip1 {d : ℕ} (K : Set (E d)) (hK : Convex ℝ K)
     (h1 : Metric.closedBall (0 : E d) 1 ⊆ K) (x y : E d) : |gauge K x - gauge K y| ≤ ‖x - y‖ := by
@@ -436,38 +433,6 @@ theorem play_gap {d : ℕ} (K : Set (E d)) (hK : Convex ℝ K) (hKc : IsClosed K
         (by linarith [abs_nonneg (ptE K ε' X1 - ptE K ε X0)])
     nlinarith [hq1, h3]
   exact hF.trans (div_le_div_of_nonneg_right hnorm hε0.le)
-
-theorem tv_le (m r κ : ℝ) (hκ : κ ≤ 1 / 4) (h : |r - 1| + |m| ≤ 3 / 4 * κ) :
-    0 < r ∧ tvB m r ≤ κ := by
-  have h_nonneg_abs : 0 ≤ |r - 1| + |m| := by
-    positivity
-  have h_nonneg_κ : 0 ≤ κ := by
-    linarith
-  have h_abs_le : |r - 1| ≤ 3/16 := by
-    have : |r - 1| ≤ |r - 1| + |m| := by
-      have hm : 0 ≤ |m| := abs_nonneg _
-      linarith
-    linarith
-  have hr_pos : 0 < r := by
-    have h' := (abs_le.mp h_abs_le).left
-    linarith
-  have h_min_ge : 3/4 ≤ min r 1 := by
-    have h13 : (13/16 : ℝ) ≤ r := by
-      have h' := (abs_le.mp h_abs_le).left
-      linarith
-    have h_min : (13/16 : ℝ) ≤ min r 1 :=
-      le_min h13 (by norm_num : (13/16 : ℝ) ≤ 1)
-    linarith
-  have h_tvB : tvB m r ≤ κ := by
-    dsimp [tvB]
-    have h_denom_pos : 0 < min r 1 := by
-      linarith
-    rw [div_le_iff₀ h_denom_pos]
-    calc
-      |r - 1| + |m| ≤ 3/4 * κ := h
-      _ ≤ κ * min r 1 := by
-        nlinarith
-  exact And.intro hr_pos h_tvB
 
 theorem mpar_le (pib R ε w tp : ℝ) (hpib : 0 ≤ pib) (hR : 0 ≤ R) (hε0 : 0 < ε)
     (hε : ε ≤ 1 / 2) (hw0 : 0 ≤ w) (hw : w ≤ tp / 16 * ε) :

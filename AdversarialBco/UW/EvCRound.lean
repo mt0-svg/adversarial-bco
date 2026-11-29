@@ -6,7 +6,8 @@ Authors: mt0-svg
 module
 
 public import AdversarialBco.UW.EvCProc
-public import AdversarialBco.Poly.Df2EvSIRoundV
+public import AdversarialBco.Poly.Df2EvSIRound
+public import AdversarialBco.Poly.Df2EvVSum
 public import AdversarialBco.UW.DetPar
 
 @[expose] public section

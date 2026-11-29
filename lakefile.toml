@@ -1,6 +1,6 @@
 name = "adversarial-bco"
-version = "2.1.0"
-description = "Optimal regret for adversarial bandit convex optimisation in polynomial time: regret d^(3/2) sqrt(n) up to logarithms with polynomial-time steps in the bit model, and a matching lower bound (Conjecture 1 of Bubeck, Eldan and Lee)"
+version = "2.5.0"
+description = "Adversarial bandit convex optimisation on convex bodies given by a weak membership oracle: a learner with polynomial-time rounds whose regret is at most d^(3/2) sqrt(n) plus d sqrt(n log(2/delta)) up to logarithms with probability 1 - delta, a lower bound of the same form against every learner, two-sided bounds on the minimax values, and Conjecture 1 of Bubeck, Eldan and Lee on rational polytopes"
 keywords = ["math", "formal verification", "bandit convex optimisation", "online learning", "minimax regret"]
 license = "Apache-2.0"
 licenseFiles = ["LICENSE", "NOTICE"]
@@ -21,10 +21,10 @@ rev = "v4.34.1"
 # The frozen statements: Theorem U on the machine with the oracle (StatementUnified, over StatementBitRAMO and its bit
 # machine StatementBitRAM), Theorem UW with log(1/delta) entering once (StatementUW), the lower bound with delta and the
 # minimax theorem at its constants (StatementMinimaxQ, over the game and values of StatementMinimax and the polytope of
-# StatementConj1LowerPolyD), the lower bound that grows with log(1/delta) and the minimax theorem matched in delta
-# (StatementMatched), Corollary P on the plain bit RAM (StatementConj1BitHP, over StatementConj1Bit), with the statement
-# files they import; and StatementBody, a statement file of v2.3 that modules of the development import (Body2.Gauss1,
-# Poly.PosGauss).
+# StatementConj1LowerPolyD), the lower bound on every learner, Theorem GROW against losses fixed in advance and the
+# two-sided minimax theorem (StatementV25, over StatementMatched), Corollary P on the plain bit RAM
+# (StatementConj1BitHP, over StatementConj1Bit), with the statement files they import; and StatementBody, a statement
+# file of v2.3 that modules of the development import (Body2.Gauss1, Poly.PosGauss).
 [[lean_lib]]
 name = "Statement"
 roots = ["AdversarialBco.Statement", "AdversarialBco.StatementBody", "AdversarialBco.StatementPoly",
@@ -32,20 +32,21 @@ roots = ["AdversarialBco.Statement", "AdversarialBco.StatementBody", "Adversaria
   "AdversarialBco.StatementBitRAM", "AdversarialBco.StatementConj1Bit", "AdversarialBco.StatementBitRAMO",
   "AdversarialBco.StatementUnified", "AdversarialBco.StatementUnifiedLower", "AdversarialBco.StatementMinimax",
   "AdversarialBco.StatementConj1LowerPolyD", "AdversarialBco.StatementMinimaxQ", "AdversarialBco.StatementUW",
-  "AdversarialBco.StatementMatched", "AdversarialBco.StatementConj1BitHP"]
+  "AdversarialBco.StatementMatched", "AdversarialBco.StatementV25", "AdversarialBco.StatementConj1BitHP"]
 
-# The development and the theorems: the solution modules of the configurations config-*.json; with Unified.PolyBlk5, Unified.PolyEnv, Unified.PolyMach, Unified.PolyMain, Unified.PolyPro, Unified.PolyStep2, which hold declarations that the paper names
+# The development and the theorems: the solution modules of the configurations config-*.json; with Unified.PolyBlk5, Unified.PolyEnv, Unified.PolyLP, Unified.PolyMach, Unified.PolyMain, Unified.PolyPro, Unified.PolyStep2, which hold declarations that the paper names
 # outside their cone.
 [[lean_lib]]
 name = "Main"
-roots = ["AdversarialBco.UW.TheoremU", "AdversarialBco.LowerDeltaQ.Minimax", "AdversarialBco.Matched.Main",
-  "AdversarialBco.Conj1BitHP.Main", "AdversarialBco.Conj1.Main", "AdversarialBco.Unified.PolyBlk5", "AdversarialBco.Unified.PolyEnv", "AdversarialBco.Unified.PolyMach", "AdversarialBco.Unified.PolyMain", "AdversarialBco.Unified.PolyPro", "AdversarialBco.Unified.PolyStep2"]
+roots = ["AdversarialBco.UW.TheoremU", "AdversarialBco.LowerDeltaQ.Minimax", "AdversarialBco.V25.Main",
+  "AdversarialBco.Conj1BitHP.Main", "AdversarialBco.Unified.PolyBlk5", "AdversarialBco.Unified.PolyEnv", "AdversarialBco.Unified.PolyLP", "AdversarialBco.Unified.PolyMach", "AdversarialBco.Unified.PolyMain", "AdversarialBco.Unified.PolyPro", "AdversarialBco.Unified.PolyStep2"]
 globs = ["AdversarialBco.Lemmas", "AdversarialBco.Body.+", "AdversarialBco.Body2.+", "AdversarialBco.Gauss.+",
-  "AdversarialBco.Poly.+", "AdversarialBco.Conj1.+", "AdversarialBco.Conj1Arith.+", "AdversarialBco.Conj1Exp.+",
+  "AdversarialBco.Poly.+", "AdversarialBco.Conj1.+", "AdversarialBco.Conj1Exp.+",
   "AdversarialBco.Conj1Lower.+", "AdversarialBco.Conj1Poly.+", "AdversarialBco.Conj1Bit.+", "AdversarialBco.Conj1BitHP.+",
   "AdversarialBco.Conj1LowerPolyD.+", "AdversarialBco.Bit.+", "AdversarialBco.Lower.+", "AdversarialBco.LowerDelta.+",
   "AdversarialBco.LowerDeltaQ.+", "AdversarialBco.Minimax.+", "AdversarialBco.Unified.+",
-  "AdversarialBco.UnifiedLower.+", "AdversarialBco.UW.+", "AdversarialBco.Grow.+", "AdversarialBco.Matched.+"]
+  "AdversarialBco.UnifiedLower.+", "AdversarialBco.UW.+", "AdversarialBco.Grow.+", "AdversarialBco.Matched.+",
+  "AdversarialBco.V25.+"]
 
 # The statements with `sorry`, which nothing imports: the challenges of the configurations config-*.json
 # (Challenge<NAME>.lean, over the copies in ChallengeBase), whose theorems the modules named by the configurations
@@ -53,6 +54,6 @@ globs = ["AdversarialBco.Lemmas", "AdversarialBco.Body.+", "AdversarialBco.Body2
 [[lean_lib]]
 name = "Challenge"
 roots = ["AdversarialBco.ChallengeUnified", "AdversarialBco.ChallengeUW", "AdversarialBco.ChallengeMinimaxQ",
-  "AdversarialBco.ChallengeMatched", "AdversarialBco.ChallengeConj1BitHP", "AdversarialBco.ChallengeConj1"]
+  "AdversarialBco.ChallengeV25", "AdversarialBco.ChallengeConj1BitHP"]
 globs = ["AdversarialBco.ChallengeUnified", "AdversarialBco.ChallengeUW", "AdversarialBco.ChallengeMinimaxQ",
-  "AdversarialBco.ChallengeMatched", "AdversarialBco.ChallengeConj1BitHP", "AdversarialBco.ChallengeConj1", "AdversarialBco.ChallengeBase.+"]
+  "AdversarialBco.ChallengeV25", "AdversarialBco.ChallengeConj1BitHP", "AdversarialBco.ChallengeBase.+"]

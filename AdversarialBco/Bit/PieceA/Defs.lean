@@ -19,8 +19,7 @@ The reference constants as explicit functions of `(d, n)`: `N = 15 · 2^17 d^3 n
 
 namespace AdversarialBco.Bit.PieceA
 
-open AdversarialBco.Bit.BLP (po par)
-open AdversarialBco.Bit.Asm (RunCase deltaBL)
+open AdversarialBco.Bit.Asm (deltaBL)
 
 /-- `N = 15 · 2^17 d^3 n^4` as a natural number. -/
 def NeN (d n : ℕ) : ℕ := 15 * 2 ^ 17 * d ^ 3 * n ^ 4

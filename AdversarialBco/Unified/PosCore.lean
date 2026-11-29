@@ -25,7 +25,7 @@ UNI-POS (the paper's section on the position), parts 1 and 2.
 * `tri_z_sub_le`: `‖z° - z‖ ≤ (1 + ‖w‖) ‖x° - x‖`, so on the box with `‖w‖ ≤ M_d` the slack is at most
   `τ_s = a (1 + M_d) Δ + c` (the sup of m2, bounded through the diameter `Δ` of the box).
 * `tri_V_bound_G`: `‖V‖ ≤ G_b` when `‖g‖ ≤ G_g`, `1 ≤ G_g`, `G_g² + (G_g M_d + κ/(√d a))² ≤ G_b²` (`G_up` redone, m1).
-* `triCoreTau`: Theorem TRI-OGD, core, with the selection `u` of exact subgradients of `triCore` replaced by a
+* `triCoreTau`: Theorem TRI-OGD, core, with the selection `u` of exact subgradients replaced by a
   selection satisfying (SEP0) on the points `μ + L w` of the box, and the rounded field `Vt` compared with `triV u`
   only at the points the procedure reaches: the iterates stay in a set `S` of positions and the draws in a set `W`
   (in the application the rational points, where the oracle is defined). The row gains `2 τ_s` and the Hoeffding
@@ -190,7 +190,7 @@ theorem tri_V_bound_G (hd : 1 ≤ d) (r a b : ℝ) (ha : 0 < a)
     nlinarith
   exact le_of_sq_le_sq hsq hGb0
 
-/-- **Theorem TRI-OGD, core, with a τ-subgradient field** (UNI-POS parts 1 and 2). As `triCore`, with the selection
+/-- **Theorem TRI-OGD, core, with a τ-subgradient field** (UNI-POS parts 1 and 2). The core, with the selection
 `u` of exact subgradients replaced by a selection satisfying (SEP0) at the points `μ + L w` of the box
 (`hsep`, slope `as`, offset `cs`), the bound `G_b` of `triV u` computed with `‖u‖ ≤ 1 + as` (`hGb`), the slack
 `τ_s ≥ as (1 + M_d) Δ + cs` (`hτs`), and the rounded field `Vt` within `β` of `triV u` at the points the procedure

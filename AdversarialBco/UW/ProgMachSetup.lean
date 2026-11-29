@@ -5,7 +5,12 @@ Authors: mt0-svg
 -/
 module
 
-public import AdversarialBco.Unified.ProgOSetupAll
+public import AdversarialBco.Unified.ProgOSetupMode
+public import AdversarialBco.Unified.ProgOSetupP0
+public import AdversarialBco.Unified.ProgOSetupCoins
+public import AdversarialBco.Unified.ProgOSetupParam
+public import AdversarialBco.Unified.ProgOSetupCross
+public import AdversarialBco.Unified.ProgOTriAll
 public import AdversarialBco.UW.ProgMachBL
 
 @[expose] public section

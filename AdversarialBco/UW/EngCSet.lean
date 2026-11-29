@@ -7,7 +7,8 @@ module
 
 public import AdversarialBco.UW.EngDefs
 public import AdversarialBco.UW.DetGuard
-public import AdversarialBco.Bit.BLRoundSet
+public import AdversarialBco.Bit.BLRoundCtx
+public import AdversarialBco.Bit.BLRoundAlg
 
 @[expose] public section
 

@@ -68,26 +68,6 @@ theorem gauge_le_one_of_keps (Kt : Set (E d)) (ε : ℝ) (hε0 : 0 ≤ ε) (hε1
   have h0 : 0 ≤ gauge Kt (WithLp.toLp 2 ((1 - ε)⁻¹ • mu)) := gauge_nonneg _
   nlinarith
 
-/-! ## The parameters -/
-
-/-- The parameters the budget reads. -/
-structure EvGPar (d n : ℕ) (δ : ℝ) : Prop where
-  de : 0 < (df2oPar d n δ).δe
-  L504 : 504 ≤ (df2oPar d n δ).Le
-  Lg0 : 0 ≤ df2Lg (df2oPar d n δ) n
-  LgLe : df2Lg (df2oPar d n δ) n ≤ (df2oPar d n δ).Le
-  lam0 : 0 < (df2oPar d n δ).lam
-  lam1 : (df2oPar d n δ).lam < 1
-  eps0 : 0 < (df2oPar d n δ).eps
-  sig2 : (df2oPar d n δ).sig2 = 1 / (8 * (df2oPar d n δ).Le)
-  ek : 0 ≤ (df2oPar d n δ).eta * (df2oPar d n δ).kap
-
-theorem evGPar (d n : ℕ) (δ : ℝ) (hd : 1 ≤ d) (hn : 1 ≤ n) (hδ0 : 0 < δ) : EvGPar d n δ := by
-  obtain ⟨hde, -, -⟩ := par_de d n δ hd hn hδ0
-  obtain ⟨hL, hLg0, hLgL⟩ := par_Le d n δ hd hn hδ0
-  obtain ⟨hl0, hl1, he0, hs, hek⟩ := par_misc d n δ hd hn hδ0
-  exact ⟨hde, hL, hLg0, hLgL, hl0, hl1, he0, hs, hek⟩
-
 /-! ## Pi in one round, on setting (E) -/
 
 section Round
@@ -97,46 +77,6 @@ variable {n : ℕ} {δ : ℝ} {Θ : Type} [MeasurableSpace Θ] {Kθ : Θ → Set
 
 /-- The states of spread at most `k`. -/
 def spreadSet (k : ℝ) : Set (Matrix (Fin d) (Fin d) ℝ) := {A | ∀ w, (A *ᵥ w) ⬝ᵥ (A *ᵥ w) ≤ k * (w ⬝ᵥ w)}
-
-variable (n δ Kθ) in
-/-- The event of Pi at a good state, as a set of `((θ, mode), ξ)`. -/
-def piSet : Set ((Θ × Df2Mode d) × (Fin d → ℝ)) :=
-  {x | x.1.2.code.1 = 2 ∧ gauge (Kθ x.1.1) (WithLp.toLp 2 x.1.2.code.2.mu) ≤ 1 ∧
-    x.1.2.code.2.A ∈ spreadSet (2 * (df2oPar d n δ).sig2) ∧
-    Real.sqrt (df2oPar d n δ).Le < gauge (Kθ x.1.1) (WithLp.toLp 2 (xOf n δ x.1.2.code.2 x.2))}
-
-theorem measurableSet_piSet {m : ℕ} (hmeas : Df2EpochMeas (df2oPar d n δ) n m Kθ gθ ap) :
-    MeasurableSet (piSet n δ Kθ) := by
-  have hcode : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) => x.1.2.code :=
-    measurable_mode_code.comp (measurable_snd.comp measurable_fst)
-  have hst : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) => x.1.2.code.2 := measurable_snd.comp hcode
-  have hq : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) => x.1.1 := measurable_fst.comp measurable_fst
-  have h1 : MeasurableSet {x : (Θ × Df2Mode d) × (Fin d → ℝ) | x.1.2.code.1 = 2} :=
-    (measurable_fst.comp hcode) (measurableSet_singleton 2)
-  have hmu : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) => (x.1.1, (WithLp.toLp 2 x.1.2.code.2.mu : E d)) :=
-    hq.prodMk ((WithLp.measurable_toLp 2 _).comp (measurable_st_mu.comp hst))
-  have hg2 : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) =>
-      gauge (Kθ x.1.1) (WithLp.toLp 2 x.1.2.code.2.mu) := by
-    have h := hmeas.1.comp hmu
-    exact h
-  have h2 : MeasurableSet {x : (Θ × Df2Mode d) × (Fin d → ℝ) |
-      gauge (Kθ x.1.1) (WithLp.toLp 2 x.1.2.code.2.mu) ≤ 1} := measurableSet_le hg2 measurable_const
-  have h3 : MeasurableSet {x : (Θ × Df2Mode d) × (Fin d → ℝ) |
-      x.1.2.code.2.A ∈ spreadSet (2 * (df2oPar d n δ).sig2)} :=
-    (measurable_st_A.comp hst) (isClosed_spread _).measurableSet
-  have hX : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) =>
-      (x.1.1, (WithLp.toLp 2 (xOf n δ x.1.2.code.2 x.2) : E d)) := by
-    have hx : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) => (x.1.2.code.2, x.2) := hst.prodMk measurable_snd
-    have h := (measurable_xOf n δ).comp hx
-    exact hq.prodMk ((WithLp.measurable_toLp 2 _).comp h)
-  have hg4 : Measurable fun x : (Θ × Df2Mode d) × (Fin d → ℝ) =>
-      gauge (Kθ x.1.1) (WithLp.toLp 2 (xOf n δ x.1.2.code.2 x.2)) := by
-    have h := hmeas.1.comp hX
-    exact h
-  have h4 : MeasurableSet {x : (Θ × Df2Mode d) × (Fin d → ℝ) |
-      Real.sqrt (df2oPar d n δ).Le < gauge (Kθ x.1.1) (WithLp.toLp 2 (xOf n δ x.1.2.code.2 x.2))} :=
-    measurableSet_lt measurable_const hg4
-  exact h1.inter (h2.inter (h3.inter h4))
 
 end Round
 

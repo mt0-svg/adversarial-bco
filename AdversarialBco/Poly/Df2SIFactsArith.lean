@@ -169,30 +169,4 @@ theorem x3_tail_arith (d : ℕ) (hd : 1 ≤ d) (L lam eps σ2 de n : ℝ) (hL : 
     _ ≤ de * (d / lam) := le_mul_of_one_le_right hd0.le hdl
     _ = de * d / lam := by ring
 
-/-- The facts of `δ_e = 4 δ₁/(5 n)` for `δ₁ ≤ e^{-14}/(d n)³`: `(2d + 2) δ_e ≤ 1`, `128 δ_e ≤ 1`, `n δ_e ≤ 1`. -/
-theorem de_arith (d n δ1 : ℝ) (hd : 1 ≤ d) (hn : 1 ≤ n) (h0 : 0 < δ1) (h1 : δ1 ≤ Real.exp (-14) / (d * n) ^ 3) :
-    (2 * d + 2) * (4 * δ1 / (5 * n)) ≤ 1 ∧ 128 * (4 * δ1 / (5 * n)) ≤ 1 ∧ n * (4 * δ1 / (5 * n)) ≤ 1 := by
-  have h14 : (2 : ℝ) ^ 14 ≤ Real.exp 14 := by
-    have h := Real.add_one_le_exp 1
-    calc (2 : ℝ) ^ 14 ≤ Real.exp 1 ^ 14 := pow_le_pow_left₀ (by norm_num) (by linarith) 14
-      _ = Real.exp 14 := by rw [← Real.exp_nat_mul]; norm_num
-  have hEE : Real.exp (-14) * Real.exp 14 = 1 := by rw [← Real.exp_add]; norm_num
-  have hE0 : 0 < Real.exp (-14) := Real.exp_pos _
-  have hE : Real.exp (-14) ≤ 1 / 16384 := by nlinarith
-  have hdn : 1 ≤ d * n := by nlinarith
-  have hdn3 : d ≤ (d * n) ^ 3 := by nlinarith [pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ 1) hdn 2]
-  have hd3 : δ1 * (d * n) ^ 3 ≤ Real.exp (-14) := by rwa [le_div_iff₀ (by positivity)] at h1
-  have hδE : δ1 ≤ Real.exp (-14) := by nlinarith
-  have hq : 4 * δ1 / (5 * n) ≤ 4 * δ1 / 5 := by
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
-  have hq0 : 0 ≤ 4 * δ1 / (5 * n) := by positivity
-  refine ⟨?_, ?_, ?_⟩
-  · calc (2 * d + 2) * (4 * δ1 / (5 * n)) ≤ (4 * d) * (4 * δ1 / 5) :=
-          mul_le_mul (by linarith) hq hq0 (by linarith)
-      _ = 16 / 5 * (d * δ1) := by ring
-      _ ≤ 16 / 5 * (δ1 * (d * n) ^ 3) := by nlinarith
-      _ ≤ 1 := by nlinarith
-  · nlinarith
-  · rw [mul_div_assoc', div_le_one (by positivity)]; nlinarith
-
 end AdversarialBco.Poly.SIF

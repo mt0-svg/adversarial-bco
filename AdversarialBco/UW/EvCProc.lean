@@ -6,14 +6,15 @@ Authors: mt0-svg
 module
 
 public import AdversarialBco.UW.EvIface
-public import AdversarialBco.Poly.Df2EvAdMeasV
+public import AdversarialBco.Poly.Df2SetEAdV
+public import AdversarialBco.Poly.Df2EvAdMeas
 
 @[expose] public section
 
 /-!
 # The weighted epoch on setting (E) as a process
 
-The process of Theorem U's `Df2EvAdMeasV.lean` for the weighted epoch of Theorem UW (UW/Defs.lean, `modeEW`,
+The process of Theorem U for the weighted epoch of Theorem UW (UW/Defs.lean, `modeEW`,
 `pathW`), at any parameter record `p` (the table T4U is `parW d n ρ.u`). On an instance of `UWOnSetE` the context at
 `ω` is `ctxP p n Kθ apθ θ ψ ω = ⟨p, n, Kθ (θ 0 ω), fun s => apθ (ψ s ω)⟩` (`ctxE` at `p = parW d n ρ.u`, by `rfl`),
 the unweighted path is `pathP gθ θ ξ e ω`, and the events read the weighted path `pathW (ctxP ..) b0 y0 (pathP ..)`.

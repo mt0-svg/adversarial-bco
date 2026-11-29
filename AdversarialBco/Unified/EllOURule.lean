@@ -14,9 +14,9 @@ public import AdversarialBco.Unified.EllORule
 # The ELL-O block uniform in `d`
 
 `xellOU L B` is `xellO` (EllORule.lean) with SEP and gauge blocks whose texts do not depend on `d` (`xsepU`,
-`xgaugeU`, which read `d` in the register `0`): one code for every dimension. `ellOBlockOKU` is `ellORule` for it:
-`EllOBlockOKU` is `EllOBlockOK` (EllSpec.lean) when the test's data puts `d` in the register `0` (`hT0`) and the test
-block keeps that register (`hNt0`), with the same constants `C = 10^10`, `k₀ = 8` and sizes `215`, `112`, `14`.
+`xgaugeU`, which read `d` in the register `0`): one code for every dimension. `ellOBlockOKU` is its rule:
+`EllOBlockOKU` is the contract of the ELL-O block when the test's data puts `d` in the register `0` (`hT0`) and the
+test block keeps that register (`hNt0`), with the constants `C = 10^10`, `k₀ = 8` and the sizes `215`, `112`, `14`.
 -/
 
 namespace AdversarialBco.Uni.EllO
@@ -25,7 +25,8 @@ open AdversarialBco AdversarialBco.Poly.Mach AdversarialBco.Bit.Transfer Adversa
 
 variable {d : ℕ}
 
-/-- `EllOBlockOK` with `d` in the register `0` in the test's data and the register `0` kept by the test block. -/
+/-- The contract of the ELL-O block with `d` in the register `0` in the test's data and the register `0` kept by the
+test block. -/
 def EllOBlockOKU (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (B : EllOBlk) (nS nN nA C k₀ : ℕ)
     (ellc : XCmdO → XCmdO) : Prop :=
   ∀ (I : EllOI d) (κ : ℕ) (TB : XCmdO) (TDat : Env d → Prop) (T : ℕ → (Fin d → ℚ) → Bool) (Kt bt : ℕ)

@@ -111,9 +111,9 @@ The structural hypotheses are those of the v2.3 theorems, satisfiable by `lowerU
 * `matched_exceeds_flat`: at that point the lower bound of the matched clause is more than `10^8` times the bound
   `7.42·10^-9 Λ / log d` of `TheoremMinimaxQ`, so the clause says more than the flat bound.
 
-The Comparator configuration config-matched.json certifies `UW.theoremUW`, `Grow.theoremGrowG`,
-`Grow.theoremGrowGProg`, `Matched.theoremMinimaxMatched`, the reduction `Matched.theoremMinimaxMatched_of` and the
-seven witnesses.
+The Comparator configuration config-v25.json certifies the seven witnesses, the theorems of StatementV25.lean and
+their implications `growG_of_growFixed`, `growGProg_of_growFixedProg` and `minimaxMatched_of_twoSided`
+(V25/Sanity.lean), which give the three claims; config-uw.json certifies `UW.theoremUW`.
 
 ## Junk values
 

@@ -14,10 +14,10 @@ public import AdversarialBco.Unified.SepRun
 
 The block `xsepU L s EV` reads the dimension `d` from the natural register `0` (the register `rD` of the machine, which
 holds `d` throughout) to bound its coordinate loops, in place of a constant `d` written into the text: one program text
-for every `d`. Its contract `SepBlockOKU` is `SepBlockOK` with `σ.nat 0 = d`
-in the data. The register `0` is read once, by the third instruction, before SEP writes any natural; the frame is that
-of `SepBlockOK`, so a caller whose layout keeps `s.nok` and `s.n0, ..., s.n0 + 15` away from `0` keeps `d` there. The
-units are those of SEP with a constant `d`: the load of `d` takes the place of the constant.
+for every `d`. Its contract `SepBlockOKU` is that of the SEP block with a constant `d`, with `σ.nat 0 = d` in the
+data. The register `0` is read once, by the third instruction, before SEP writes any natural; the frame is that of
+SEP with a constant `d`, so a caller whose layout keeps `s.nok` and `s.n0, ..., s.n0 + 15` away from `0` keeps `d`
+there. The units are those of SEP with a constant `d`: the load of `d` takes the place of the constant.
 -/
 
 namespace AdversarialBco.Uni
@@ -26,7 +26,8 @@ open AdversarialBco AdversarialBco.Poly.Mach AdversarialBco.Bit.Transfer
 
 variable {d : ℕ}
 
-/-- The contract of a SEP block uniform in `d`: `SepBlockOK` with `d` in the register `0` at the start. -/
+/-- The contract of a SEP block uniform in `d`: that of SEP with a constant `d`, with `d` in the register `0` at
+the start. -/
 def SepBlockOKU (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (s : SepLay) (sepc : XCmdO → XCmdO) : Prop :=
   ∀ (EV : XCmdO) (Dat : Env d → Prop) (evN : (Fin d → ℤ) → ℤ) (Kev bv : ℕ) (Sev Nev : ℕ → Prop)
     (Arev : ℕ → ℕ → Prop) (σ : Env d) (Y0 : Fin d → ℤ) (E e1 eτ eL eu bY : ℕ),

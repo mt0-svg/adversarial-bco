@@ -23,7 +23,7 @@ namespace AdversarialBco.Bit.RQ
 
 open AdversarialBco.Poly
 open AdversarialBco.BitRAM (toE readCoins)
-open AdversarialBco.Bit.BLP (cM posR Routines blRun betaR)
+open AdversarialBco.Bit.BLP (cM)
 open AdversarialBco.RealRAM (polytope)
 open AdversarialBco.Bit.Asm (InputOK)
 open Matrix

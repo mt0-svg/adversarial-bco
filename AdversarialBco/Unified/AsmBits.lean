@@ -240,35 +240,4 @@ theorem bits_budget {δ Ne P y : ℝ} (hNe0 : 0 < Ne) (hy0 : 0 < y) (hy : 1 / y 
   rw [e4]
   linarith
 
-/-- **(O4), the bit clause, for BL-O's record.** -/
-theorem bitsRecO : BitsRecO := by
-  intro d n δ r0 R0 a K orc hI hc Ω _ μ coin loss noise h
-  set W := extO n δ r0 R0 a h
-  set Ne := (parO d n δ).Ne with hNedef
-  set p := (parO d n δ).p with hpdef
-  have hδ0 : (0 : ℝ) < δ := by exact_mod_cast hI.hδ0
-  have hNe0 : (0 : ℝ) < Ne := by
-    have : 0 < 15 * 2 ^ (17 + kDel δ) * d ^ 3 * n ^ 4 := by
-      have := hI.hd; have := hI.hn; positivity
-    exact_mod_cast this
-  refine ⟨1 / 2 ^ p / 4 + 1 / (7 * Ne), by positivity, ?_, ?_⟩
-  · have hk := (deltaO_holds d n δ hI.hd hI.hn hI.hδ0 hI.hδ1).1
-    set k := kDel δ with hkdef
-    have hy0 : (0 : ℝ) < 2 ^ k := by positivity
-    have hy : 1 / (2 : ℝ) ^ k < δ := (one_div_lt hδ0 hy0).mp hk
-    have hNeR : (2 : ℝ) ^ 17 * 2 ^ k ≤ Ne := neO_ge hI.hd hI.hn k
-    have hp : (Ne : ℝ) < 2 ^ p := by
-      have h1 : Ne < 2 ^ Ne.size := Nat.lt_size_self _
-      have h2 : 2 ^ Ne.size ≤ 2 ^ p :=
-        Nat.pow_le_pow_right (by norm_num) (by show Ne.size ≤ 10 * Ne.size + 16 * d.size + 160; omega)
-      exact_mod_cast h1.trans_le h2
-    exact bits_budget hNe0 hy0 hy hNeR hp
-  · show W.μ (EbitsO n δ r0 R0 a h ∩ NoClipO n δ r0 R0 a h)ᶜ ≤ _
-    rw [Set.compl_inter]
-    calc W.μ ((EbitsO n δ r0 R0 a h)ᶜ ∪ (NoClipO n δ r0 R0 a h)ᶜ)
-        ≤ W.μ (EbitsO n δ r0 R0 a h)ᶜ + W.μ (NoClipO n δ r0 R0 a h)ᶜ := measure_union_le _ _
-      _ ≤ ENNReal.ofReal (1 / 2 ^ p / 4) + ENNReal.ofReal (1 / (7 * Ne)) :=
-          add_le_add (ebitsO_bad h) (noClipO_bad hI.hd hI.hn h)
-      _ = ENNReal.ofReal (1 / 2 ^ p / 4 + 1 / (7 * Ne)) := (ENNReal.ofReal_add (by positivity) (by positivity)).symm
-
 end AdversarialBco.Unified.Asm

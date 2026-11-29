@@ -54,7 +54,7 @@ The prologue reads the coins `0, ..., m_st L' - 1` (`LposO`; stage `j` the coins
 `P0O` whole blocks of `2B` coins, `K0O = 2 B P0O`. Round `t` reads `nBlk d = ⌈d/2⌉ + 1` blocks of `2B` coins from
 `blkStart d K0O B t 0`: the draw blocks before the play, the dither block after the observation. The windows are
 `DO t = winL d K0O B t` (the coins read before the blocks of round `t`) and `DO' t = winN d K0O B t` (the coins read at
-the play of round `t`), and `SchedOK d K0O B DO DO'` (Unified/WorldGMap.lean) holds (`SchedOKO`).
+the play of round `t`).
 
 ## The constants of the oracle parts
 
@@ -73,7 +73,7 @@ the calls at the precision `eK + kK` (band `≤ 2^{-eK}`), `qO = p + ⌈log₂(9
   the windows `DO`, `DO'`).
 * For the run (UNI-RUN, the record `RunW` on the extension `extW` of Unified/WorldExt.lean): what the record reads of
   the pure function (`recPos`, `recPlay`, and the mode, configuration, draws, reading and gauge play of round `t`),
-  and the facts it consumes: `PlayIntO` (the plays are interior), `SchedOKO` and the locality of the prologue and the
+  and the facts it consumes: `PlayIntO` (the plays are interior), the locality of the prologue and the
   draws (`PosLocalO`, `DrawLocalO`), `CrossOKO` (the cross check passes in a good position), `TestCertO` (UNI-CM in a
   position), `GaugeBandO` (UNI-GAUGE (b) for the play), `ApSpecO` ((O3) for ELL-O/BIS-O on BL-O's calls),
   `ObsClipO` (UNI-OBS), `DeltaO` (UNI-DELTA), `PosCastO` and `PosSepO`
@@ -501,18 +501,6 @@ def GoodPos (K : Set (E d)) (c : CfgO d) (Rg : ℝ) : Prop :=
 
 /-- The K-part at the scale `s`: `{y | μ_S + A_S (s y) ∈ K}`, in the coordinates of `TestCert`. -/
 def QKs (K : Set (E d)) (c : CfgO d) (s : ℚ) : Set (Fin d → ℝ) := {y | WithLp.toLp 2 ((s : ℝ) • y) ∈ bodyS K c}
-
-/-- **UNI-CM, UNI-GAUGE (a): the plays are interior.** For every input, every convex `K` with `B̄(a, r0) ⊆ K` and
-every world whose oracle is a weak membership oracle of `K`, every play of BL-O lies in the interior of `K`. -/
-def PlayIntO : Prop :=
-  ∀ (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (K : Set (E d)) (w : BitRAMO.WorldO d), 1 ≤ d → 0 < r0 → Convex ℝ K →
-    Metric.closedBall (toE a) (r0 : ℝ) ⊆ K → WeakMemOracle K w.orc →
-    ∀ t, toE (playO d n δ r0 R0 a w t) ∈ interior K
-
-/-- **The schedule**: BL-O's layout is a schedule of the extension (Unified/WorldGMap.lean). -/
-def SchedOKO : Prop :=
-  ∀ (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ),
-    World.SchedOK d (K0O d n δ r0 R0) (parO d n δ).B (DO d n δ r0 R0 a) (DO' d n δ r0 R0 a)
 
 /-- **The prologue reads the coins below `K0`**: the position, hence the configuration and the first mode, depend on
 the coins `0, ..., K0O - 1` only, and `m_st L' ≤ K0O`. -/

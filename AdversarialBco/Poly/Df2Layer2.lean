@@ -69,7 +69,6 @@ open scoped Matrix
 namespace AdversarialBco.Poly
 
 open AdversarialBco.RealRAM
-open AdversarialBco.Conj1Arith (PgThmN PgMeasN clampNSRoutine)
 
 variable {d : ℕ}
 
@@ -176,12 +175,6 @@ structure Df2Rows (p : Df2OPar) (d n : ℕ) : Prop where
   cz : 1 / 4 * Real.sqrt p.k0 * df2C0 * Real.sqrt (32 / 9) * p.δe ^ ((3 : ℝ) / 2) * (n : ℝ) ^ ((3 : ℝ) / 2) *
     Real.sqrt d * Real.log (1 / p.δe) ^ ((3 : ℝ) / 2) ≤ 3 / 4
 
-/-- The rows hold at the parameters of the learner in the regime `ε ≤ 1/2` (the rows lemma of the epoch of
-the paper). -/
-def Df2RowsHold : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ), 1 ≤ d → 1 ≤ n → 0 < δ → δ < 1 → (df2oPar d n δ).eps ≤ 1 / 2 →
-    Df2Rows (df2oPar d n δ) d n
-
 /-! ## Round maps with a general gauge and a general projection routine -/
 
 /-- The signature of a projection routine, that of `apCall`: region, centre and radius of the ball, outer radius,
@@ -250,36 +243,6 @@ noncomputable def df2RoundGa (p : Df2OPar) (n : ℕ) (K : Set (E d)) (Ps : PgSp 
       (x, df2NextAP ap p n (df2Keps K Ps p.R p.eps) st ξ w (pt * (ft x + nt + ζ) / 2 + 2 * (pt - 1) / p.eps))
     else (0, .off)
 
-/-- Definitional check: `df2Round` is `df2RoundGa` at the bisection gauge and `apCall`. -/
-theorem df2Round_eq_Ga (p : Df2OPar) (n : ℕ) (K : Set (E d)) (Ps : PgSp d) (ft : E d → ℝ) (nt : ℝ)
-    (ξ : Fin d → ℝ) (ζ : ℝ) (m : Df2Mode d) :
-    df2Round p n K Ps ft nt ξ ζ m = df2RoundGa p n K Ps (piTilde (df2Kp K Ps p.R) p.R p.j) apCall ft nt ξ ζ m := by
-  cases m <;> rfl
-
-/-! ## D0: the learner with the exact gauge, on the world -/
-
-/-- The position read off the world, `0` when PG returns none. -/
-noncomputable def df2oPs (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) : PgSp d := (df2oPos d n r0 R0 δ w).getD 0
-
-/-- Round `t` of D0 from the mode `m`: `df2oRoundAt` with the exact gauge `gauge K'` of `K' = df2Kp K Ps R`. -/
-noncomputable def df2zRoundAt (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) (t : ℕ) (m : Df2Mode d) : E d × Df2Mode d :=
-  df2RoundGa (df2oPar d n δ) n w.K (df2oPs d n r0 R0 δ w)
-    (gauge (df2Kp w.K (df2oPs d n r0 R0 δ w) (df2oPar d n δ).R)) apCall (w.f t) (w.noise t)
-    (df2oXi (df2oN0 d r0 R0 (df2oPar d n δ).δ1) w.gs t) (df2oZeta d (df2oN0 d r0 R0 (df2oPar d n δ).δ1) w.gs t) m
-
-/-- The mode of D0 before round `a + s`, started in the mode `m` before round `a`. -/
-noncomputable def df2zFrom (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) (a : ℕ) (m : Df2Mode d) : ℕ → Df2Mode d
-  | 0 => m
-  | s + 1 => (df2zRoundAt d n r0 R0 δ w (a + s) (df2zFrom d n r0 R0 δ w a m s)).2
-
-/-- The mode of D0 before round `t`. -/
-noncomputable def df2zMode (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) (t : ℕ) : Df2Mode d :=
-  df2zFrom d n r0 R0 δ w 0 (df2oMode0 d n r0 R0 δ w) t
-
-/-- The point played by D0 in round `t`. -/
-noncomputable def df2zPlay (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) (t : ℕ) : E d :=
-  (df2zRoundAt d n r0 R0 δ w t (df2zMode d n r0 R0 δ w t)).1
-
 /-! ## One epoch on a path (setting (E), pathwise) -/
 
 /-- The context of an epoch: the parameters, the horizon `n` of the thresholds, the body `K~` (positioned), the
@@ -289,14 +252,6 @@ structure Df2Ctx (d : ℕ) where
   n : ℕ
   Kt : Set (E d)
   ap : ℕ → ApFun d
-
-/-- The context at the parameters of the learner, with the routine `ap` in every round. -/
-noncomputable def df2CtxAt (d n : ℕ) (δ : ℝ) (Kt : Set (E d)) (ap : ApFun d) : Df2Ctx d :=
-  ⟨df2oPar d n δ, n, Kt, fun _ => ap⟩
-
-/-- The context at the parameters of the learner, with the routine `ap s` in round `s`. -/
-noncomputable def df2CtxAtF (d n : ℕ) (δ : ℝ) (Kt : Set (E d)) (ap : ℕ → ApFun d) : Df2Ctx d :=
-  ⟨df2oPar d n δ, n, Kt, ap⟩
 
 /-- A path of the data of an epoch: the losses `g s` (on `E d`, positioned), the noise `e s` of the observation, the
 draws `ξ s`. -/
@@ -480,32 +435,6 @@ noncomputable def tau (m : ℕ) : ℕ := if h : ∃ s, s < m ∧ ¬ c.Cond π s 
 
 /-! ### The events, on the path, at the levels of the epoch -/
 
-/-- Noise and Pi and Gauss: for `s ≤ τ`, `|e_s| ≤ log(14n/δ)^{1/2}`, `π(X_s) ≤ L^{1/2}`,
-`|ξ_s|² ≤ (8d/3) log(14n/δ)`. Budget `3δ/7`. -/
-def EvG (m : ℕ) : Prop :=
-  ∀ s ≤ c.tau π m, |π.e s| ≤ Real.sqrt (df2Lg c.p c.n) ∧ gauge c.Kt (WithLp.toLp 2 (c.X π s)) ≤ Real.sqrt c.p.Le ∧
-    π.xi s ⬝ᵥ π.xi s ≤ 8 * d / 3 * df2Lg c.p c.n
-
-/-- Y: `∑_{s ≤ τ} Y_s² ≤ 22 n`. Budget `δ/7`. -/
-def EvY (m : ℕ) : Prop := ∑ s ∈ Finset.range (c.tau π m + 1), c.Y π s ^ 2 ≤ 22 * c.n
-
-/-- LQ (Lemma LQ): for `t ≤ τ` and `y` in `B_R` and in `S_t`,
-`|∑_{u ≤ t} ⟨ĝ_u - s'_u(μ_u), y - μ_u⟩| ≤ b₁`. Budget `δ/21`. -/
-def EvLQ (m : ℕ) : Prop :=
-  ∀ t ≤ c.tau π m, ∀ y : Fin d → ℝ, oNorm y ≤ c.p.R → y ∈ c.SS π t →
-    |∑ u ∈ Finset.range (t + 1), (c.ghat π u - c.sGrad π u) ⬝ᵥ (y - (c.st π u).mu)| ≤ df2B1 c.p d c.n
-
-/-- S-DF (DF Lemma S-DF): for `t ≤ τ` and every `v`, `|vᵀ (P' - P̄) v| ≤ 4 κ η B_n |v|²_{P̄}` with `P'` the update
-of round `t`, `P̄ = PBar (t + 1)` on the left and `PBar t` on the right (`N_{t+1}` and `P̄_t` of DF). Budget `δ/7`. -/
-def EvSDF (m : ℕ) : Prop :=
-  ∀ t ≤ c.tau π m, ∀ v : Fin d → ℝ,
-    |df2Sq (c.Pn π t - c.PBar π (t + 1)) v| ≤ 4 * c.p.kap * c.p.eta * df2Bn c.p d c.n * df2Sq (c.PBar π t) v
-
-/-- DQ (DF Lemma DQ, on `B_R`): for `t ≤ τ` and `y` in `B_R` and in `S_t`, `|G_t(y)| ≤ B_n/(L λ²)`. Budget `δ/8`. -/
-def EvDQ (m : ℕ) : Prop :=
-  ∀ t ≤ c.tau π m, ∀ y : Fin d → ℝ, oNorm y ≤ c.p.R → y ∈ c.SS π t →
-    |c.GG π t y| ≤ df2Bn c.p d c.n / (c.p.Le * c.p.lam ^ 2)
-
 /-- (a) and (b5') of Statement E1-loc at the horizon `m`: either (F) the
 epoch continues through the rounds `s < r`, the test fires at the end of round `r < m`, and `eReg_r(x) ≤ 0` on
 `K_ε`; or (N) it continues through every round `s < m` and `eReg_{m-1}(x) ≤ ρ/η` on `K_ε`. In both cases no mode of
@@ -534,51 +463,6 @@ def Df2StateOK (p : Df2OPar) (Kt : Set (E d)) (mu : Fin d → ℝ) (A : Matrix (
     ((A * Aᵀ)⁻¹ - p.δe • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef ∧
     (p.δe⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ) - (A * Aᵀ)⁻¹).PosSemidef
 
-/-- The analytic facts on the extension and the surrogate, at the parameters of the learner in the regime,
-on a body of the analysis and an admissible loss; `P = (A Aᵀ)⁻¹`.
-* X1: `e` is convex, nonnegative, `(8/ε)`-Lipschitz, and `e = g` on `K_ε`.
-* X7 (lem:basic): the surrogate is of class `C²`, convex and below `e`.
-* X2 (lem:ons-adv:s-bound): `-10/(λ ε) ≤ s ≤ 1` on `K_ε`.
-* X3 (prop:lower): `E_p e - s(μ) ≤ (2/λ) tr(s''(μ) A Aᵀ) + 2 δ d/λ`.
-* X6 (prop:opt:H-upper part 2): `|vᵀ s''(z) v| ≤ (λ (8/ε)/(1 - λ)) (2 d σ²)^{1/2} |v|²_P`.
-* X8 (prop:opt:H-upper part 1, proved in the source):
-  `|vᵀ s''(z) v| ≤ (λ (8/ε)/(1 - λ)) (d/δ)^{1/2} |v|²`, the bound `(λ Lip/(1 - λ)) (d ‖P‖)^{1/2}` with `‖P‖ ≤ 1/δ`;
-  condition (d) of the epoch reads it for `2 ‖P̄_{τ+1}‖ ≤ 1/δ`.
-* X4 (prop:s-sc): `λ² |x - y|²_P ≤ 1/L` gives `s''(x) ≤ 2 s''(y) + δ P`.
-* X5 (prop:ons:q-lower): `λ² |y - μ|²_P ≤ 1/L` gives
-  `s(μ) - s(y) ≤ ⟨s'(μ), μ - y⟩ - ¼ |y - μ|²_{s''(μ)} + δ/λ²`. -/
-def Df2SIFacts : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ) (Kt : Set (E d)) (g : E d → ℝ), 1 ≤ d → 1 ≤ n → 0 < δ → δ < 1 →
-    (df2oPar d n δ).eps ≤ 1 / 2 → Df2Body d (df2oPar d n δ).R Kt → AdmLoss Kt g →
-    (ConvexOn ℝ Set.univ (df2Ext (df2oPar d n δ) Kt g) ∧ (∀ x, 0 ≤ df2Ext (df2oPar d n δ) Kt g x) ∧
-      (∀ x y, |df2Ext (df2oPar d n δ) Kt g x - df2Ext (df2oPar d n δ) Kt g y| ≤ 8 / (df2oPar d n δ).eps * ‖x - y‖) ∧
-      ∀ y ∈ df2KepsOf Kt (df2oPar d n δ).eps, df2Ext (df2oPar d n δ) Kt g (WithLp.toLp 2 y) = g (WithLp.toLp 2 y)) ∧
-    ∀ (mu : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ), Df2StateOK (df2oPar d n δ) Kt mu A →
-      (ContDiff ℝ 2 (df2SurrOf (df2oPar d n δ) Kt g mu A) ∧
-        ConvexOn ℝ Set.univ (df2SurrOf (df2oPar d n δ) Kt g mu A) ∧
-        ∀ z, df2SurrOf (df2oPar d n δ) Kt g mu A z ≤ df2Ext (df2oPar d n δ) Kt g z) ∧
-      (∀ z ∈ df2KepsOf Kt (df2oPar d n δ).eps,
-        -(10 / ((df2oPar d n δ).lam * (df2oPar d n δ).eps)) ≤ df2SurrOf (df2oPar d n δ) Kt g mu A (WithLp.toLp 2 z) ∧
-          df2SurrOf (df2oPar d n δ) Kt g mu A (WithLp.toLp 2 z) ≤ 1) ∧
-      ((∫ z, df2Ext (df2oPar d n δ) Kt g (WithLp.toLp 2 mu + Matrix.toEuclideanCLM (𝕜 := ℝ) A z)
-            ∂(stdGaussian (E d))) - df2SurrOf (df2oPar d n δ) Kt g mu A (WithLp.toLp 2 mu) ≤
-        2 / (df2oPar d n δ).lam * (df2HessM (df2SurrOf (df2oPar d n δ) Kt g mu A) (WithLp.toLp 2 mu) * (A * Aᵀ)).trace +
-          2 * (df2oPar d n δ).δe * d / (df2oPar d n δ).lam) ∧
-      (∀ (z : E d) (v : Fin d → ℝ), |df2Sq (df2HessM (df2SurrOf (df2oPar d n δ) Kt g mu A) z) v| ≤
-        (df2oPar d n δ).lam * (8 / (df2oPar d n δ).eps) / (1 - (df2oPar d n δ).lam) *
-          Real.sqrt (2 * d * (df2oPar d n δ).sig2) * df2Sq (A * Aᵀ)⁻¹ v) ∧
-      (∀ (z : E d) (v : Fin d → ℝ), |df2Sq (df2HessM (df2SurrOf (df2oPar d n δ) Kt g mu A) z) v| ≤
-        (df2oPar d n δ).lam * (8 / (df2oPar d n δ).eps) / (1 - (df2oPar d n δ).lam) *
-          Real.sqrt (d / (df2oPar d n δ).δe) * (v ⬝ᵥ v)) ∧
-      (∀ x y : Fin d → ℝ, (df2oPar d n δ).lam ^ 2 * df2Sq (A * Aᵀ)⁻¹ (x - y) ≤ 1 / (df2oPar d n δ).Le →
-        ((2 : ℝ) • df2HessM (df2SurrOf (df2oPar d n δ) Kt g mu A) (WithLp.toLp 2 y) + (df2oPar d n δ).δe • (A * Aᵀ)⁻¹ -
-          df2HessM (df2SurrOf (df2oPar d n δ) Kt g mu A) (WithLp.toLp 2 x)).PosSemidef) ∧
-      (∀ y : Fin d → ℝ, (df2oPar d n δ).lam ^ 2 * df2Sq (A * Aᵀ)⁻¹ (y - mu) ≤ 1 / (df2oPar d n δ).Le →
-        df2SurrOf (df2oPar d n δ) Kt g mu A (WithLp.toLp 2 mu) - df2SurrOf (df2oPar d n δ) Kt g mu A (WithLp.toLp 2 y) ≤
-          df2GradM (df2SurrOf (df2oPar d n δ) Kt g mu A) (WithLp.toLp 2 mu) ⬝ᵥ (mu - y) -
-            1 / 4 * df2Sq (df2HessM (df2SurrOf (df2oPar d n δ) Kt g mu A) (WithLp.toLp 2 mu)) (y - mu) +
-            (df2oPar d n δ).δe / (df2oPar d n δ).lam ^ 2)
-
 /-! ## The layer-1 statements -/
 
 /-- The layer-1 Props (`Df2.lean`, `Df2R1.lean`), all proved in `Df2DetProof.lean`, `Df2PlayProof.lean` and
@@ -586,22 +470,6 @@ def Df2SIFacts : Prop :=
 def Df2LayerOne : Prop :=
   LemmaDFI ∧ LemmaMON ∧ PropINC2 ∧ LemmaD2 ∧ LemmaONS2Core ∧ LemmaZCore ∧ Df2RowZ ∧ PlayShift ∧ LemmaUBPrime ∧
     PlayHess ∧ Df2Trivial ∧ Df2Carriers ∧ LemmaR1i ∧ LemmaR1ii ∧ LemmaR1iii ∧ LemmaR1iv ∧ LemmaR1v
-
-/-- DET, one epoch on every path. The
-losses are any admissible functions on the body, the routine is any `ap` with `ApSpec`, the five events are
-hypotheses; the conclusion is (a) and (b5'). The proof is the induction on the rounds: the closure,
-the monotonicity lemma, the region proposition, the online Newton step lemma with the defects, the dichotomy lemma, the
-restart-wrapper lemma, the inner-ball lemma, the lemma of the centre of the test. -/
-def Df2Det : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ) (Kt : Set (E d)) (ap : ApFun d) (π : Df2Path d) (m : ℕ),
-    1 ≤ d → 1 ≤ n → 0 < δ → δ < 1 → (df2oPar d n δ).eps ≤ 1 / 2 → 1 ≤ m → m ≤ n →
-    Df2Body d (df2oPar d n δ).R Kt → ApSpec ap → (∀ s < m, AdmLoss Kt (π.g s)) →
-    (df2CtxAt d n δ Kt ap).EvG π m → (df2CtxAt d n δ Kt ap).EvY π m → (df2CtxAt d n δ Kt ap).EvLQ π m →
-    (df2CtxAt d n δ Kt ap).EvSDF π m → (df2CtxAt d n δ Kt ap).EvDQ π m →
-    (df2CtxAt d n δ Kt ap).EpochOK π m
-
-/-- DET from its inputs. -/
-def Df2DetOf : Prop := Df2LayerOne → LemmaW → Df2SIFacts → Df2RowsHold → Df2Det
 
 /-! ## Setting (E) -/
 
@@ -623,16 +491,6 @@ def Df2Mode.code : Df2Mode d → Fin 3 × Df2St d
   | .run st => (2, st)
 
 instance : MeasurableSpace (Df2Mode d) := MeasurableSpace.comap Df2Mode.code inferInstance
-
-/-- (L1) for a family of contexts indexed by a parameter `q ∈ Θ` (the position): the gauge, the extensions and the
-rest of a round after the observation are jointly measurable in the parameter and their arguments; the extensions at
-the rounds `s < m` of the horizon only (for `t ≥ n` the adversary class leaves `f_t` unconstrained). -/
-def Df2EpochMeas (p : Df2OPar) (n m : ℕ) {Θ : Type} [MeasurableSpace Θ] (Kθ : Θ → Set (E d))
-    (gθ : ℕ → Θ → E d → ℝ) (ap : ApFun d) : Prop :=
-  (Measurable fun x : Θ × E d => gauge (Kθ x.1) x.2) ∧
-  (∀ s < m, Measurable fun x : Θ × E d => df2Ext p (Kθ x.1) (gθ s x.1) x.2) ∧
-  Measurable fun x : Θ × Df2St d × (Fin d → ℝ) × ℝ =>
-    df2NextAP ap p n (df2KepsOf (Kθ x.1) p.eps) x.2.1 x.2.2.1 (x.2.1.A *ᵥ x.2.2.1) x.2.2.2
 
 /-- Setting (E): the draw `ξ s` is measurable in `𝒢 (s + 1)`, standard Gaussian and
 independent of `𝒢 s` (E1); the noise `e s` is measurable in `𝒢 (s + 1)`, centred, with `E exp(e²) ≤ 2`, given
@@ -658,73 +516,5 @@ def LemmaFR : Prop :=
     @Indep Ω (MeasurableSpace.comap ζ inferInstance) 𝒢 m0 μ → Measurable F →
     Integrable (fun ω => F (x ω, ζ ω)) μ →
     μ[fun ω => F (x ω, ζ ω) | 𝒢] =ᵐ[μ] fun ω => ∫ z, F (x ω, z) ∂(@Measure.map Ω Z m0 _ ζ μ)
-
-/-- Lemma NZ (b) on a product: for probability measures `γ`, `ν`, a sub-sigma-field
-`m` of the second factor and `h` integrable for `ν`, the conditional expectation of `h(ω₂)` given the product of
-the whole first sigma-field and `m` is `ν[h | m](ω₂)`. -/
-def LemmaNZProd : Prop :=
-  ∀ (X Y : Type) [mX : MeasurableSpace X] (m : MeasurableSpace Y) [mY : MeasurableSpace Y] (γ : Measure X)
-    (ν : Measure[mY] Y) [IsProbabilityMeasure γ] [IsProbabilityMeasure ν] (h : Y → ℝ), m ≤ mY →
-    Integrable h ν →
-    (γ.prod ν)[fun ω => h ω.2 | MeasurableSpace.comap Prod.fst mX ⊔ MeasurableSpace.comap Prod.snd m] =ᵐ[γ.prod ν]
-      fun ω => (ν[h | m]) ω.2
-
-/-! ## The run of D0 on the world -/
-
-/-- The world of the frozen statement at `ω = (gs, noise)`. -/
-def df2World (K : Set (E d)) (f : ℕ → E d → ℝ) (ω : (ℕ → ℝ) × (ℕ → ℝ)) : World d := ⟨K, f, ω.2, ω.1⟩
-
-/-- The case of the analysis: PG returned a position of `G_pos` (`PgGood` at the radius `R` of the learner) and
-`ε ≤ 1/2`. -/
-def Df2Case (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) : Prop :=
-  PgGood d w.K (df2oPar d n δ).R (df2oPos d n r0 R0 δ w) ∧ (df2oPar d n δ).eps ≤ 1 / 2
-
-/-- The context of the epochs of D0 on the world. -/
-noncomputable def df2zCtx (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) : Df2Ctx d :=
-  df2CtxAt d n δ (df2Kp w.K (df2oPs d n r0 R0 δ w) (df2oPar d n δ).R) apCall
-
-/-- The path of the virtual epoch of D0 started before round `a`: the losses
-`g_s(y) = f_{a+s}(S⁻¹ y)/2`, the noise `(ε_{a+s} + ζ_{a+s})/2`, the draws `ξ_{a+s}`. It is read at the rounds
-`s < n - a` only. -/
-noncomputable def df2zPath (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) (a : ℕ) : Df2Path d :=
-  ⟨fun s y => w.f (a + s) (pgMu (df2oPs d n r0 R0 δ w) + pgOp (df2oPs d n r0 R0 δ w) y) / 2,
-    fun s => (w.noise (a + s) + df2oZeta d (df2oN0 d r0 R0 (df2oPar d n δ).δ1) w.gs (a + s)) / 2,
-    fun s => df2oXi (df2oN0 d r0 R0 (df2oPar d n δ).δ1) w.gs (a + s)⟩
-
-/-- The mean of the loss of round `t` of D0 given the past: the integral over the draw of round `t` of the loss at
-the point played from the mode before round `t` (the point does not read the loss, the noise or the dither). -/
-noncomputable def df2zMean (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) (t : ℕ) : ℝ :=
-  ∫ z, w.f t (df2RoundGa (df2oPar d n δ) n w.K (df2oPs d n r0 R0 δ w)
-      (gauge (df2Kp w.K (df2oPs d n r0 R0 δ w) (df2oPar d n δ).R)) apCall (w.f t) 0 z 0 (df2zMode d n r0 R0 δ w t)).1
-    ∂(Measure.pi fun _ : Fin d => gaussianReal 0 1)
-
-/-- The Azuma event of the run of D0. -/
-def Df2AzPath (d n : ℕ) (r0 R0 δ : ℝ) (w : World d) : Prop :=
-  ∑ t ∈ Finset.range n, w.f t (df2zPlay d n r0 R0 δ w t) ≤
-    ∑ t ∈ Finset.range n, df2zMean d n r0 R0 δ w t + Real.sqrt (2 * n * Real.log (7 / (df2oPar d n δ).δe))
-
-/-- The quantifier block of the world statements: the hypotheses of `TheoremConj1Upper` on the dimension, the horizon,
-the radii, the confidence and the body, and an admissible sequence of losses `f ∈ Advs K n`. -/
-def Df2WorldHyp (d n : ℕ) (r0 R0 δ : ℝ) (K : Set (E d)) (f : ℕ → E d → ℝ) : Prop :=
-  1 ≤ d ∧ 1 ≤ n ∧ 0 < r0 ∧ r0 ≤ R0 ∧ 0 < δ ∧ δ < 1 ∧ IsCompact K ∧ Convex ℝ K ∧ Metric.closedBall 0 r0 ⊆ K ∧
-    K ⊆ Metric.closedBall 0 R0 ∧ f ∈ Advs K n
-
-/-- The measurability (L1) of the round map of DF2-O after the observation, jointly in the position. -/
-def Df2ApCallMeas : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ) (K : Set (E d)), 1 ≤ d → IsClosed K → Convex ℝ K →
-    Measurable fun x : PgSp d × Df2St d × (Fin d → ℝ) × ℝ =>
-      df2NextAP apCall (df2oPar d n δ) n (df2KepsOf (df2Kp K x.1 (df2oPar d n δ).R) (df2oPar d n δ).eps) x.2.1 x.2.2.1
-        (x.2.1.A *ᵥ x.2.2.1) x.2.2.2
-
-/-- The one-run lemma with the regret, on every world: in the
-case of the analysis, if every virtual epoch of D0 meets (a) and (b5') and the Azuma event holds, the regret of D0
-is at most `2 ρ/η + n ε + (2 n log(7/δ_e))^{1/2}` (the factor 2 is that of the losses `f/2`). -/
-def Df2WorldDet : Prop :=
-  ∀ (d n : ℕ) (r0 R0 δ : ℝ) (K : Set (E d)) (f : ℕ → E d → ℝ), Df2WorldHyp d n r0 R0 δ K f →
-    ∀ w : World d, w.K = K → w.f = f → Df2Case d n r0 R0 δ w →
-      (∀ a < n, (df2zCtx d n r0 R0 δ w).EpochOK (df2zPath d n r0 R0 δ w a) (n - a)) → Df2AzPath d n r0 R0 δ w →
-      regretPts K f (df2zPlay d n r0 R0 δ w) n ≤
-        2 * ((df2oPar d n δ).rho / (df2oPar d n δ).eta) + n * (df2oPar d n δ).eps +
-          Real.sqrt (2 * n * Real.log (7 / (df2oPar d n δ).δe))
 
 end AdversarialBco.Poly

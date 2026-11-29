@@ -6,7 +6,8 @@ Authors: mt0-svg
 module
 
 public import AdversarialBco.Unified.EngDefs
-public import AdversarialBco.Unified.EngVE
+public import AdversarialBco.Unified.WorldShadowRef
+public import AdversarialBco.Bit.BLEngine
 
 @[expose] public section
 

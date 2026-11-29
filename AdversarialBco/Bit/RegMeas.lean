@@ -13,13 +13,10 @@ public import AdversarialBco.Bit.Transfer.XCoins
 @[expose] public section
 
 /-!
-# The regret of any bit program is measurable
+# The regret of any bit program is measurable: the lemmas
 
-`measurable_regret`: against a randomised adaptive adversary `σ` (`RandAdv`) on a convex body `K` with nonempty
-interior, if a program `P` plays its rounds `t < n` in `K` on every run, its regret over `n` rounds is a measurable
-function of the seed and the coins. No other hypothesis on `P`.
-
-The argument of StatementConj1Bit.lean ("The regret and the expectation"), made exact:
+The steps of the measurability of the regret of a bit program against a randomised adaptive adversary `σ`
+(`RandAdv`), the argument of StatementConj1Bit.lean ("The regret and the expectation") made exact:
 * a step reads the world through one integer only, the one read by `coins` or by `obs` (`step_eq_of_stepKey`); so
   the state after `k` steps takes countably many values, and at each state with at most `n` rounds played the event
   of reaching it is measurable (`runBit_meas`), by induction on `k`: the feedback read at a state reached with
@@ -27,10 +24,8 @@ The argument of StatementConj1Bit.lean ("The regret and the expectation"), made 
   `RandAdv` (`fbMeas_of_randAdv`);
 * hence the point played in round `t < n` takes countably many values, each on a measurable event
   (`playedBit_meas`);
-* on each value `Q` of the points of the rounds `t < n` the regret is a measurable function of the seed: the losses at
-  the points of `Q` by `RandAdv`, the infimum over `K` as the infimum over the rational points of the interior
-  (`sInf_image_eq_iInf_rat`) (`measurable_regQ`); the regret is measurable
-  (`measurable_of_countable_fibers`).
+* a function measurable on each of countably many measurable fibres is measurable (`measurable_of_countable_fibers`);
+  `extQ` extends the points of the rounds `t < n` by `0`.
 -/
 
 open MeasureTheory
@@ -438,99 +433,4 @@ theorem fbMeas_of_randAdv (P : List Instr) {d n : ℕ} {Θ : Type} [MeasurableSp
 /-- The points of the rounds `t < n`, extended by `0`. -/
 def extQ {d n : ℕ} (Q : Fin n → E d) (i : ℕ) : E d := if h : i < n then Q ⟨i, h⟩ else 0
 
-theorem regret_eq_extQ {d n : ℕ} (K : Set (E d)) (σ : Strategy d) (x : ℕ → E d) :
-    regretPts K (lossAd σ 0 x) x n =
-      regretPts K (lossAd σ 0 (extQ fun t : Fin n => x t)) (extQ fun t : Fin n => x t) n := by
-  unfold regretPts
-  have h_extQ_val : ∀ i, i < n → (extQ fun t : Fin n => x t) i = x i := by
-    intro i hi
-    unfold extQ
-    simp [hi]
-  have h_lossAd_eq : ∀ t, t < n → lossAd σ 0 x t = lossAd σ 0 (extQ fun t : Fin n => x t) t := by
-    intro t ht
-    apply lossAd_prefix σ 0 t
-    intro i hi
-    have hi_n : i < n := lt_of_lt_of_le hi (by omega)
-    rw [← (h_extQ_val i hi_n)]
-  have h_sum_eq : (∑ t ∈ Finset.range n, (lossAd σ 0 x) t (x t)) =
-      (∑ t ∈ Finset.range n, (lossAd σ 0 (extQ fun t : Fin n => x t)) t ((extQ fun t : Fin n => x t) t)) := by
-    refine Finset.sum_congr rfl fun t ht => ?_
-    have ht' : t < n := Finset.mem_range.1 ht
-    rw [h_extQ_val t ht', h_lossAd_eq t ht']
-  have h_fun_eq : (fun y => ∑ t ∈ Finset.range n, (lossAd σ 0 x) t y) =
-      (fun y => ∑ t ∈ Finset.range n, (lossAd σ 0 (extQ fun t : Fin n => x t)) t y) := by
-    ext y
-    refine Finset.sum_congr rfl fun t ht => ?_
-    have ht' : t < n := Finset.mem_range.1 ht
-    rw [h_lossAd_eq t ht']
-  rw [h_sum_eq, h_fun_eq]
-
-theorem measurable_regQ {d n : ℕ} {Θ : Type} [MeasurableSpace Θ] (K : Set (E d)) (hK : (interior K).Nonempty)
-    (σ : Θ → Strategy d) (hσ : RandAdv K n σ) (Q : Fin n → E d) (hQK : ∀ t, Q t ∈ K)
-    (hQ : ∀ t, ∃ q : Fin d → ℚ, Q t = toE q) :
-    Measurable fun θ => regretPts K (lossAd (σ θ) 0 (extQ Q)) (extQ Q) n := by
-  classical
-  let qs : ℕ → Fin d → ℚ := fun i => if h : i < n then (hQ ⟨i, h⟩).choose else 0
-  have hext : extQ Q = fun i => toE (qs i) := by
-    funext i
-    by_cases h : i < n
-    · simp only [extQ, qs, h, dite_true]
-      exact (hQ ⟨i, h⟩).choose_spec
-    · simp only [extQ, qs, h, dite_false]
-      ext j
-      simp [toE]
-  simp only [hext]
-  unfold regretPts
-  refine Measurable.sub ?_ ?_
-  · refine Finset.measurable_sum _ fun t ht => ?_
-    have ht' := Finset.mem_range.mp ht
-    have hmem : toE (qs t) ∈ K := by
-      have := congrFun hext t
-      simp only [extQ, ht', dite_true] at this
-      rw [← this]; exact hQK _
-    exact (hσ t ht' qs).2 _ hmem
-  · rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp only [Finset.range_zero, Finset.sum_empty]
-      exact measurable_const
-    have key : ∀ θ, sInf ((fun y => ∑ t ∈ Finset.range n, lossAd (σ θ) 0 (fun i => toE (qs i)) t y) '' K) =
-        ⨅ q : Fin d → ℚ, if (WithLp.toLp 2 (fun i => (q i : ℝ)) : E d) ∈ interior K then
-          ∑ t ∈ Finset.range n, lossAd (σ θ) 0 (fun i => toE (qs i)) t (WithLp.toLp 2 (fun i => (q i : ℝ)))
-          else (n : ℝ) := by
-      intro θ
-      have hKc : Convex ℝ K := ((hσ 0 hn qs).1 θ).1.1
-      have hcv := Poly.PropGAd.convexOn_sum_range K hKc n (lossAd (σ θ) 0 (fun i => toE (qs i)))
-        (fun t ht => ((hσ t ht qs).1 θ).1) (fun t ht => ((hσ t ht qs).1 θ).2)
-      exact Poly.PropGAd.sInf_image_eq_iInf_rat K hK _ hcv.1 n hcv.2
-    simp only [key]
-    refine Measurable.iInf fun q => ?_
-    split_ifs with hq
-    · exact Finset.measurable_sum _ fun t ht => (hσ t (Finset.mem_range.mp ht) qs).2 _ (interior_subset hq)
-    · exact measurable_const
-
-/-- (REG-MEAS): the regret of any program that plays its rounds `t < n` in `K` on every run is measurable in the
-seed and the coins. -/
-theorem measurable_regret (P : List Instr) {d n : ℕ} {Θ : Type} [MeasurableSpace Θ] (K : Set (E d))
-    (hK : (interior K).Nonempty) (σ : Θ → Strategy d) (hσ : RandAdv K n σ) (s0 : State d) (hs0 : s0.rounds = 0)
-    (hplay : ∀ θ cs, ∀ t < n, playedBit P ⟨σ θ, cs⟩ s0 t ∈ K) :
-    Measurable fun ω : Θ × (ℕ → Bool) =>
-      regretPts K (lossAd (σ ω.1) 0 (playedBit P ⟨σ ω.1, ω.2⟩ s0)) (playedBit P ⟨σ ω.1, ω.2⟩ s0) n := by
-  have hcs : ∀ j, Measurable fun ω : Θ × (ℕ → Bool) => (gameOf σ ω).cs j := fun j =>
-    (measurable_pi_apply j).comp measurable_snd
-  have hfb := fbMeas_of_randAdv P K σ hσ s0 hplay
-  have hX := tuple_fibers (X := fun (t : Fin n) (ω : Θ × (ℕ → Bool)) => playedBit P (gameOf σ ω) s0 t)
-    (fun t => (playedBit_meas P (gameOf σ) s0 n hcs hfb hs0 t.2).1)
-    (fun t v => (playedBit_meas P (gameOf σ) s0 n hcs hfb hs0 t.2).2 v)
-  have key : (fun ω : Θ × (ℕ → Bool) =>
-      regretPts K (lossAd (σ ω.1) 0 (playedBit P ⟨σ ω.1, ω.2⟩ s0)) (playedBit P ⟨σ ω.1, ω.2⟩ s0) n) =
-      fun ω => (fun (Q : Fin n → E d) (ω : Θ × (ℕ → Bool)) =>
-        regretPts K (lossAd (σ ω.1) 0 (extQ Q)) (extQ Q) n) ((fun ω (t : Fin n) => playedBit P (gameOf σ ω) s0 t) ω) ω := by
-    funext ω
-    exact regret_eq_extQ K (σ ω.1) _
-  rw [key]
-  refine measurable_of_countable_fibers (Y := ℝ)
-    (G := fun (Q : Fin n → E d) (ω : Θ × (ℕ → Bool)) => regretPts K (lossAd (σ ω.1) 0 (extQ Q)) (extQ Q) n)
-    hX.1 (fun q _ => hX.2 q) ?_
-  rintro Q ⟨ω0, rfl⟩
-  exact (measurable_regQ K hK σ hσ _ (fun t => hplay ω0.1 ω0.2 t t.2)
-    (fun t => playedBit_rat P _ s0 t)).comp measurable_fst
 end AdversarialBco.Bit.RegMeas

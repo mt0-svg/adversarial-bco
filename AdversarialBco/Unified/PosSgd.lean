@@ -12,7 +12,7 @@ public import AdversarialBco.Bit.HpSgd
 /-!
 # UNI-SGD: projected subgradient descent with a τ-subgradient field, with high probability
 
-Lemma HP-SGD (`AdversarialBco.Bit.hpSgd`, Bit/HpSgd.lean) with the exact subgradient inequality weakened to a
+Lemma HP-SGD (its steps in Bit/HpSgd.lean) with the exact subgradient inequality weakened to a
 `τ`-subgradient field: `l(x; w) + ⟪V(x; w), x' - x⟫ ≤ l(x'; w) + τ` on the box (UNI-POS, part 1). The field enters
 three times:
 

@@ -78,33 +78,6 @@ theorem sepZero : SepZero := by
     mul_le_mul (by linarith) hy hr0 (by positivity)
   nlinarith
 
-/-! ## UNI-CM -/
-
-theorem cmCert : CmCert := by
-  intro d K a r0 k orc hK hr0 hball horc y
-  have hr0' : (0 : ℝ) < r0 := by exact_mod_cast hr0
-  have hq : BitRAM.toE (cmPt a r0 k y) =
-      BitRAM.toE a + (1 + 2 * (2 : ℝ)⁻¹ ^ k / r0) • (BitRAM.toE y - BitRAM.toE a) := by
-    simp only [BitRAM.toE]
-    rw [← WithLp.toLp_sub, ← WithLp.toLp_smul, ← WithLp.toLp_add]
-    congr 1
-    funext i
-    simp only [cmPt, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    push_cast
-    ring
-  obtain ⟨hacc, hrej⟩ := uni_cm_weakMem K hK (BitRAM.toE a) (BitRAM.toE y) r0 hr0' hball orc horc
-    (cmPt a r0 k y) k hq
-  refine ⟨fun h => (interior_subset (hacc h) : WithLp.toLp 2 (qR y) ∈ K), fun h => ?_⟩
-  have h2 := hrej h
-  have hset : {t : ℝ | 0 < t ∧ qR a + t⁻¹ • (qR y - qR a) ∈ {x : Fin d → ℝ | WithLp.toLp 2 x ∈ K}} =
-      {t : ℝ | 0 < t ∧ BitRAM.toE a + t⁻¹ • (BitRAM.toE y - BitRAM.toE a) ∈ K} := by
-    ext t
-    simp only [Set.mem_ofPred_eq, WithLp.toLp_add, WithLp.toLp_smul, WithLp.toLp_sub]
-    rfl
-  unfold oGauge
-  rw [hset]
-  exact h2
-
 /-! ## UNI-GAUGE -/
 
 /-- The invariant of the bisection in counters after `k ≤ j` steps. -/

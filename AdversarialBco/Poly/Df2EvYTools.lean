@@ -1454,92 +1454,6 @@ theorem v_mean_le (K : Set (EuclideanSpace ℝ (Fin d))) (hK : Convex ℝ K) (hK
           rw [hemu_eq_fmu, hmu_eq_fmu]
 
 
-/-- `|Y| ≤ 2L/ε` on Noise and Pi: `|P (a + e) + 2 (P - 1)/ε| ≤ 2 L/ε` for `1 ≤ P ≤ 2 √L`, `a ∈ [0, 1]`,
-`|e| ≤ √L_g`, `L_g ≤ L`, `L ≥ 25`, `0 < ε ≤ 1/2`. -/
-theorem ymax_le (L Lg ε P a e : ℝ) (hL : 25 ≤ L) (hLg : Lg ≤ L) (hε0 : 0 < ε) (hε : ε ≤ 1 / 2) (hP1 : 1 ≤ P)
-    (hP : P ≤ 2 * Real.sqrt L) (ha : a ∈ Set.Icc (0 : ℝ) 1) (he : |e| ≤ Real.sqrt Lg) :
-    (P * (a + e) + 2 * (P - 1) / ε) ^ 2 ≤ (2 * L / ε) ^ 2 := by
-  rcases ha with ⟨ha0, ha1⟩
-  have hL0 : 0 ≤ L := by linarith
-  have hLsq : (Real.sqrt L) ^ 2 = L := Real.sq_sqrt hL0
-  set s := Real.sqrt L with hs_def
-  have hs_nonneg : 0 ≤ s := Real.sqrt_nonneg L
-  have hs5 : 5 ≤ s := by
-    calc
-      5 = Real.sqrt ((25 : ℕ).cast : ℝ) := by norm_num
-      _ ≤ Real.sqrt L := Real.sqrt_le_sqrt hL
-      _ = s := rfl
-  have hPbound : P ≤ 2 * s := by
-    simpa [hs_def] using hP
-  have he_abs : |e| ≤ s := by
-    calc
-      |e| ≤ Real.sqrt Lg := he
-      _ ≤ Real.sqrt L := Real.sqrt_le_sqrt hLg
-      _ = s := rfl
-  have he_upper : e ≤ s := by
-    have := abs_le.mp he_abs
-    linarith
-  have he_lower : -s ≤ e := by
-    have := abs_le.mp he_abs
-    linarith
-  have h_lower_mul : -2 * L ≤ ε * (P * (a + e)) + 2 * (P - 1) := by
-    have hP_nonneg : 0 ≤ P := by linarith
-    have h1 : a + e ≥ -s := by linarith
-    have h2 : P * (a + e) ≥ P * (-s) := by nlinarith
-    have h3 : P * (-s) ≥ (2 * s) * (-s) := by
-      -- P ≤ 2s, and -s ≤ 0, so multiplying reverses
-      nlinarith
-    have h4 : (2 * s) * (-s) = -(2 * s ^ 2) := by ring
-    have h5 : -(2 * s ^ 2) = -2 * ((Real.sqrt L) ^ 2) := by
-      simp [hs_def]
-    have h6 : -2 * ((Real.sqrt L) ^ 2) = -2 * L := by rw [hLsq]
-    have h7 : ε * (P * (a + e)) ≥ ε * (P * (-s)) := by
-      nlinarith
-    have h8 : ε * (P * (-s)) ≥ ε * (-2 * L) := by nlinarith
-    have h9 : ε * (-2 * L) ≥ -2 * L := by
-      -- ε ≤ 1, and -2L ≤ 0, so ε*(-2L) ≥ -2L
-      have : -2 * L ≤ 0 := by nlinarith
-      nlinarith
-    have h_nonneg : 0 ≤ 2 * (P - 1) := by
-      have : 1 ≤ P := hP1
-      nlinarith
-    nlinarith
-  have h_upper_mul : ε * (P * (a + e)) + 2 * (P - 1) ≤ 2 * L := by
-    have h1 : a + e ≤ 1 + s := by linarith
-    have h2 : P * (a + e) ≤ P * (1 + s) := by nlinarith
-    have h3 : P * (1 + s) ≤ (2 * s) * (1 + s) := by nlinarith
-    have h4 : (2 * s) * (1 + s) = 2 * s + 2 * (s ^ 2) := by ring
-    have h5 : 2 * s + 2 * (s ^ 2) = 2 * s + 2 * L := by
-      rw [hs_def, hLsq]
-    have h6 : ε * (P * (a + e)) ≤ ε * (2 * s + 2 * L) := by nlinarith
-    have h7 : 2 * (P - 1) ≤ 2 * (2 * s - 1) := by nlinarith
-    have h8 : 2 * (2 * s - 1) ≤ 4 * s := by nlinarith
-    have h9 : ε * (P * (a + e)) + 2 * (P - 1) ≤ ε * (2 * s + 2 * L) + 4 * s := by nlinarith
-    have h10 : ε * (2 * s + 2 * L) + 4 * s ≤ 2 * L := by
-      -- ε ≤ 1/2, so ε*(2s+2L) ≤ s+L
-      -- s ≥ 5, so 5s ≤ s^2 = L
-      -- Therefore ε*(2s+2L) + 4s ≤ (s+L) + 4s = L + 5s ≤ L + L = 2L
-      have hε_half : ε ≤ 1/2 := hε
-      have h_ineq : ε * (2 * s + 2 * L) ≤ s + L := by nlinarith
-      have h_5s_le_L : 5 * s ≤ L := by
-        -- s ≥ 5, so s^2 ≥ 5s, and s^2 = L
-        nlinarith
-      nlinarith
-    nlinarith
-  apply sq_le_sq'
-  · -- lower bound: -(2*L/ε) ≤ P*(a+e) + 2*(P-1)/ε
-    calc
-      -(2 * L / ε) = (-2 * L) / ε := by ring
-      _ ≤ (ε * (P * (a + e)) + 2 * (P - 1)) / ε :=
-        div_le_div_of_nonneg_right h_lower_mul hε0.le
-      _ = P * (a + e) + 2 * (P - 1) / ε := by field_simp [hε0.ne.symm]
-  · -- upper bound: P*(a+e) + 2*(P-1)/ε ≤ 2*L/ε
-    calc
-      P * (a + e) + 2 * (P - 1) / ε = (ε * (P * (a + e)) + 2 * (P - 1)) / ε := by
-        field_simp [hε0.ne.symm]
-      _ ≤ (2 * L) / ε := div_le_div_of_nonneg_right h_upper_mul hε0.le
-      _ = 2 * L / ε := by ring
-
 
 /-! ## The sum of the second moments -/
 
@@ -1941,23 +1855,5 @@ theorem integrable_vsq_pi (K : Set (EuclideanSpace ℝ (Fin d))) (hK : Convex �
     simpa [T, hT_mulVec] using h_bound_final z
   rw [Real.norm_of_nonneg (pow_two_nonneg _)]
   exact h_bound_goal
-
-/-- The deviation term of Y: `(4 L²/ε²) log(7/δ_e) ≤ n` from the row R7 and `L = 36 log(1/δ_e)`,
-`log(1/δ_e) ≥ 14`. -/
-theorem yb_arith (n L ε δe : ℝ) (hde : 0 < δe) (hx : 14 ≤ Real.log (1 / δe)) (hL : L = 36 * Real.log (1 / δe))
-    (hε0 : 0 < ε) (hr7 : L ^ 3 / ε ^ 2 ≤ n) : 4 * L ^ 2 / ε ^ 2 * Real.log (1 / (δe / 7)) ≤ n := by
-  have hlog : Real.log (1 / (δe / 7)) = Real.log 7 + Real.log (1 / δe) := by
-    rw [show 1 / (δe / 7) = 7 * (1 / δe) by field_simp]
-    exact Real.log_mul (by norm_num) (by positivity)
-  have h7 : Real.log 7 < 6 := by
-    have := Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 7) (by norm_num)
-    linarith
-  have hlogle : Real.log (1 / (δe / 7)) ≤ L / 4 := by rw [hlog, hL]; linarith
-  have hL0 : 0 ≤ L := by rw [hL]; linarith
-  have hpos : 0 ≤ 4 * L ^ 2 / ε ^ 2 := by positivity
-  calc 4 * L ^ 2 / ε ^ 2 * Real.log (1 / (δe / 7)) ≤ 4 * L ^ 2 / ε ^ 2 * (L / 4) :=
-        mul_le_mul_of_nonneg_left hlogle hpos
-    _ = L ^ 3 / ε ^ 2 := by ring
-    _ ≤ n := hr7
 
 end AdversarialBco.Poly.EvGY

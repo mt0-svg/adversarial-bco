@@ -25,7 +25,7 @@ variable {d : ℕ}
 
 /-! ## The rules as hypotheses -/
 
-/-- The body of `FrameRule` for the command `xframe` and the constants `C, k, nS, nN, nA`. -/
+/-- The body of the machine rule of FRAME for the command `xframe` and the constants `C, k, nS, nN, nA`. -/
 def FrameSpec (xframe : Layout → PrBlk → XCmd) (C k nS nN nA : ℕ) : Prop :=
   ∀ (d : ℕ) (L : Layout) (w : BitRAM.World d) (n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
     (ℓa ℓ : ℕ) (B : PrBlk) (σ : Env d),

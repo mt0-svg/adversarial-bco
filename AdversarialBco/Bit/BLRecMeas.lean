@@ -54,7 +54,7 @@ theorem extC_pre (cs : ℕ → Bool) (N : ℕ) : ∀ j < N, cs j = extC (fun j :
 
 /-! ## The shift -/
 
-variable {R : Routines} {n m : ℕ} {A : Matrix (Fin m) (Fin d) ℚ} {b : Fin m → ℚ} {σ : Strategy d}
+variable {n m : ℕ} {A : Matrix (Fin m) (Fin d) ℚ} {b : Fin m → ℚ} {σ : Strategy d}
 
 /-! ## The advice -/
 
@@ -178,10 +178,10 @@ theorem selT_meas {Y : Type*} [MeasurableSpace Y] {κ : Y → ℝ} {h : Y → Fi
 
 section MeasB
 
-variable (hd : 1 ≤ d) (hn : 1 ≤ n) (hc : RunCase d n)
-include hd hn hc
+variable (hd : 1 ≤ d) (hn : 1 ≤ n)
+include hd hn
 
-omit hd hn hc in
+omit hd hn in
 theorem meas_shapeY {Y : Type*} [MeasurableSpace Y] {P L e C : Y → ℝ} (hP : Measurable P) (hL : Measurable L)
     (he : Measurable e) (hC : Measurable C) (c : ℝ) :
     Measurable fun y => P y * (L y + e y + C y) / 2 + 2 * (P y - 1) / c := by

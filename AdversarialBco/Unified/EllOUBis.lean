@@ -13,7 +13,7 @@ public import AdversarialBco.Unified.EllOUStep
 /-!
 # The BIS-O branch with the blocks uniform in `d`
 
-`XVO.bisBrO` (EllOBis.lean) on `XVO.testStepOD`.
+`XVO.bisBrOD`: the BIS-O branch (`d = 1`) on `XVO.testStepOD`.
 -/
 
 namespace AdversarialBco.Uni.EllO

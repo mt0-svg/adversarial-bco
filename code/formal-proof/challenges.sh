@@ -1,7 +1,8 @@
 #!/bin/bash
 # Writes, or checks, the Comparator challenges of the statement files StatementUnified.lean (over StatementBitRAMO.lean
 # and its machine StatementBitRAM.lean), StatementUW.lean, StatementConj1BitHP.lean (over StatementConj1Bit.lean),
-# StatementMinimaxQ.lean (over StatementMinimax.lean and StatementConj1LowerPolyD.lean), StatementMatched.lean and StatementConj1.lean (Theorem body on the real RAM),
+# StatementMinimaxQ.lean (over StatementMinimax.lean and StatementConj1LowerPolyD.lean),
+# and StatementV25.lean (over StatementMatched.lean),
 # with the statement files they import. Each challenge imports Mathlib only and copies the statement files verbatim,
 # cut at the same module boundaries as the library:
 #   AdversarialBco/ChallengeBase/StatementPoly.lean        the definitions E, AdmLoss, Advs of Statement.lean and
@@ -21,7 +22,13 @@
 #   AdversarialBco/ChallengeBase/StatementMinimaxQ.lean    StatementMinimaxQ.lean, over the ninth and the tenth;
 #   AdversarialBco/ChallengeBase/StatementUW.lean          StatementUW.lean, over the seventh;
 #   AdversarialBco/ChallengeBase/StatementConj1Bit.lean    StatementConj1Bit.lean, over the third and the fourth;
-#   AdversarialBco/ChallengeUnified.lean                   StatementUnified.lean verbatim over the first and the sixth,
+#   AdversarialBco/ChallengeBase/StatementMatched.lean     StatementMatched.lean, over the eleventh and the twelfth;
+#   AdversarialBco/ChallengeBase/HalfStrat.lean            the definition halfStrat of UnifiedLower/Sanity.lean, which a
+#                                                          witness of the v2.5 challenge names, over the fourteenth,
+#                                                          alone so that the auxiliary proof of its numeral has the
+#                                                          solution's name (in a module after StatementV25.lean it
+#                                                          would reuse the auxiliary proof of TheoremLowerMain);
+#   AdversarialBco/ChallengeUnified.lean                  StatementUnified.lean verbatim over the first and the sixth,
 #                                                          its theorem and five non-vacuity witnesses, by `sorry`;
 #   AdversarialBco/ChallengeUW.lean                        StatementUW.lean verbatim over the seventh, its theorem,
 #                                                          Theorem U from it and the five witnesses of the previous
@@ -30,14 +37,14 @@
 #                                                          tenth, its four theorems, clause (b) of the two theorems of
 #                                                          StatementUnifiedLower.lean from them and ten non-vacuity
 #                                                          witnesses, by `sorry`;
-#   AdversarialBco/ChallengeMatched.lean                   StatementMatched.lean verbatim over the eleventh and the
-#                                                          twelfth, Theorem UW, its three theorems, the reduction and
-#                                                          seven non-vacuity witnesses, by `sorry`;
+#   AdversarialBco/ChallengeV25.lean                       StatementV25.lean verbatim over the fourteenth and the
+#                                                          fifteenth, its five theorems, their four implications to
+#                                                          the theorems of StatementMatched.lean and
+#                                                          StatementMinimaxQ.lean and seventeen non-vacuity witnesses,
+#                                                          by `sorry`;
 #   AdversarialBco/ChallengeConj1BitHP.lean                StatementConj1BitHP.lean verbatim over the thirteenth, its
 #                                                          theorem, its reduction to StatementConj1Bit.lean and three
 #                                                          non-vacuity witnesses, by `sorry`;
-#   AdversarialBco/ChallengeConj1.lean                     over the second, the theorem of StatementConj1.lean and
-#                                                          three non-vacuity witnesses, by `sorry`;
 # Usage, from the root of the repository: code/formal-proof/challenges.sh [--write]
 #   prints `CHALLENGES OK` (exit 0), or the differences and `CHALLENGES DIFFER` (exit 1); --write writes them.
 set -eu
@@ -46,7 +53,7 @@ st=$d/Statement.lean; sp=$d/StatementPoly.lean; sc=$d/StatementConj1.lean; scp=$
 sr=$d/StatementBitRAM.lean; scl=$d/StatementConj1Lower.lean; so=$d/StatementBitRAMO.lean; su=$d/StatementUnified.lean
 sl=$d/StatementUnifiedLower.lean; sm=$d/StatementMinimax.lean; spd=$d/StatementConj1LowerPolyD.lean
 sq=$d/StatementMinimaxQ.lean; sw=$d/StatementUW.lean; sma=$d/StatementMatched.lean
-sb=$d/StatementConj1Bit.lean; sh=$d/StatementConj1BitHP.lean
+sv=$d/StatementV25.lean; sb=$d/StatementConj1Bit.lean; sh=$d/StatementConj1BitHP.lean
 header() {
   printf '/-\nCopyright (c) 2026 mt0-svg. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: mt0-svg\n-/\n'
 }
@@ -58,7 +65,7 @@ sorries() { printf '/-- %s -/\ntheorem %s : %s := by\n  sorry\n\n' "$3" "$1" "$2
 defs=$(awk '/^\/-- The ambient space/ { p = 1 } /^end AdversarialBco$/ { p = 0 } p' "$st")
 [ "$(printf '%s\n' "$defs" | sed -nE 's/^(abbrev|def) ([A-Za-z]+) .*/\2/p' | tr '\n' ' ')" = "E AdmLoss Advs " ] ||
   { echo "$st: the block copied is not the definitions E, AdmLoss, Advs"; exit 1; }
-for f in "$sp" "$sc" "$scp" "$sr" "$scl" "$so" "$su" "$sl" "$sm" "$spd" "$sq" "$sw" "$sma" "$sb" "$sh"; do
+for f in "$sp" "$sc" "$scp" "$sr" "$scl" "$so" "$su" "$sl" "$sm" "$spd" "$sq" "$sw" "$sma" "$sv" "$sb" "$sh"; do
   [ "$(tail -1 "$f")" = "end AdversarialBco" ] || { echo "$f: last line is not the end of its namespace"; exit 1; }
 done
 # base N MODULE-FILE DESCRIPTION IMPORT...: a module of ChallengeBase, the statement file verbatim over the imports.
@@ -110,6 +117,8 @@ base12() { base "$sw" 'Comparator challenges, twelfth module: AdversarialBco/Sta
 -- (code/formal-proof/challenges.sh).' StatementUnified; }
 base13() { base "$sb" 'Comparator challenges, thirteenth module: AdversarialBco/StatementConj1Bit.lean verbatim over the third and
 -- fourth modules (code/formal-proof/challenges.sh).' StatementConj1Poly StatementBitRAM; }
+base14() { base "$sma" 'Comparator challenges, fourteenth module: AdversarialBco/StatementMatched.lean verbatim over the eleventh and
+-- twelfth modules (code/formal-proof/challenges.sh).' StatementMinimaxQ StatementUW; }
 # The theorem of config-unified.json and its five non-vacuity witnesses, which the solution proves in
 # AdversarialBco/UW/TheoremU.lean and AdversarialBco/Unified/Sanity.lean.
 blockU() {
@@ -416,44 +425,41 @@ theorem lowerUProg_b_of_UDProgQ (h : TheoremLowerUDProgQ) :
 end LowerDeltaQ
 EOT
 }
-# Theorem UW, the three theorems of StatementMatched.lean, the reduction and the seven non-vacuity witnesses, which the
-# solution proves in AdversarialBco/UW/Main.lean, Grow/Main.lean, Matched/Main.lean, Matched/Sanity.lean,
-# LowerDeltaQ/Sanity.lean and UnifiedLower/Sanity.lean.
-blockMM() {
+# The five theorems of StatementV25.lean, which the solution module of config-v25.json proves.
+blockV25() {
   cat <<'EOT'
-namespace UW
-
-/-- **Theorem UW** (`TheoremUW`). -/
-theorem theoremUW : TheoremUW := by
-  sorry
-
-end UW
-
 namespace Grow
 
-/-- **Route G** (`TheoremGrowG`). -/
-theorem theoremGrowG : TheoremGrowG := by
+/-- **The growing lower bound against losses fixed in advance** (`TheoremGrowFixed`). -/
+theorem theoremGrowFixed : TheoremGrowFixed := by
   sorry
 
-/-- **Route G for the programs of the oracle machine, in the objects of `TheoremUnified`** (`TheoremGrowGProg`). -/
-theorem theoremGrowGProg : TheoremGrowGProg := by
+/-- **The growing lower bound against losses fixed in advance, for the programs of the oracle machine, in the objects
+of `TheoremUnified`** (`TheoremGrowFixedProg`). -/
+theorem theoremGrowFixedProg : TheoremGrowFixedProg := by
   sorry
 
 end Grow
 
-namespace Matched
-
-/-- **Theorem MM matched in `δ`** (`TheoremMinimaxMatched`). -/
-theorem theoremMinimaxMatched : TheoremMinimaxMatched := by
+/-- **The lower bound on every learner** (`TheoremLowerMain`). -/
+theorem theoremLowerMain : TheoremLowerMain := by
   sorry
 
-/-- **The matched minimax theorem from `TheoremUW`, `TheoremLowerUDProgQ` and `TheoremGrowGProg`.** -/
-theorem theoremMinimaxMatched_of (hU : TheoremUW) (hLD : TheoremLowerUDProgQ) (hG : TheoremGrowGProg) :
-    TheoremMinimaxMatched := by
+/-- **The lower bound on every program of the oracle machine, in the objects of `TheoremUnified`**
+(`TheoremLowerMainProg`). -/
+theorem theoremLowerMainProg : TheoremLowerMainProg := by
   sorry
 
-end Matched
+/-- **The minimax theorem, two-sided** (`TheoremMinimaxTwoSided`). -/
+theorem theoremMinimaxTwoSided : TheoremMinimaxTwoSided := by
+  sorry
 
+EOT
+}
+# The seven non-vacuity witnesses of StatementMatched.lean, whose hypotheses StatementV25.lean takes over, which the
+# solution proves in AdversarialBco/Matched/Sanity.lean, LowerDeltaQ/Sanity.lean and UnifiedLower/Sanity.lean.
+blockMMW() {
+  cat <<'EOT'
 namespace Matched.MatchedSanity
 
 open BitRAM BitRAMO
@@ -557,6 +563,160 @@ end UnifiedLower.LowerSanity
 
 EOT
 }
+# The definition halfStrat of AdversarialBco/UnifiedLower/Sanity.lean, which a witness of V25/Sanity.lean names; the
+# solution declares it with the same value, its auxiliary proof included.
+blockV25D() {
+  cat <<'EOT'
+namespace UnifiedLower.LowerSanity
+
+open RealRAM (Strategy)
+
+/-- The constant strategy `1/2`. -/
+noncomputable def halfStrat (d : ℕ) : Strategy d := fun _ _ _ _ => 1 / 2
+
+end UnifiedLower.LowerSanity
+
+EOT
+}
+base15() {
+  header
+  cat <<'EOT'
+-- Comparator challenges, fifteenth module: the definition `halfStrat` of AdversarialBco/UnifiedLower/Sanity.lean, which
+-- a witness of config-v25.json names, over the fourteenth module, alone in its module so that the auxiliary proof of
+-- its numeral is its own, as in the solution (code/formal-proof/challenges.sh).
+module
+
+public import AdversarialBco.ChallengeBase.StatementMatched
+
+@[expose] public section
+
+namespace AdversarialBco
+
+EOT
+  blockV25D
+  printf 'end AdversarialBco\n'
+}
+# The implications of StatementV25.lean to the theorems of StatementMatched.lean and StatementMinimaxQ.lean and its
+# non-vacuity witnesses, which the solution proves in AdversarialBco/V25/Sanity.lean.
+blockV25S() {
+  cat <<'EOT'
+namespace V25.V25Sanity
+
+open BitRAM BitRAMO Unified UnifiedLower UnifiedLower.LowerSanity Fixed Minimax Matched Matched.MatchedSanity
+open RealRAM (Strategy)
+open Lower (Learner IsLearnerAd regretAd)
+
+/-- A strategy with losses fixed in advance is a strategy of `StratsLowU`. -/
+theorem stratsFixed_subset {d : ℕ} (K : Set (E d)) (n : ℕ) (r0 : ℝ) : StratsFixed K n r0 ⊆ StratsLowU K n r0 := by
+  sorry
+
+/-- The constant loss `1/2` has losses fixed in advance: it lies in `StratsFixed K n r0` on every convex `K`, at
+every inner radius `r0 > 0`. -/
+theorem halfStrat_mem_fixed {d : ℕ} {K : Set (E d)} (hK : Convex ℝ K) (n : ℕ) {r0 : ℝ} (hr0 : 0 < r0) :
+    halfStrat d ∈ StratsFixed K n r0 := by
+  sorry
+
+/-- On every body of `BodyU`, for every `n`, there is a strategy with losses fixed in advance. -/
+theorem stratsFixed_nonempty {d : ℕ} {K : Set (E d)} {a : E d} {r0 R0 : ℝ} (hb : BodyU K a r0 R0) (n : ℕ) :
+    (StratsFixed K n r0).Nonempty := by
+  sorry
+
+/-- `LowerProbFixed` holds at the threshold `0` with probability `1` for every learner on a convex nonempty `K` and
+every `r0 > 0`: against the constant loss `1/2` the regret is `0`. -/
+theorem lowerFixed_zero {d : ℕ} {K : Set (E d)} (hK : Convex ℝ K) (hne : K.Nonempty) (n : ℕ) {r0 : ℝ}
+    (hr0 : 0 < r0) {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (pol : Learner Ω d) :
+    LowerProbFixed K n r0 μ pol 0 1 := by
+  sorry
+
+/-- `ProgProbFixed` holds at the threshold `0` with probability `1` for every program, on a convex nonempty `K`, every
+`r0 > 0` and all windows: the constant loss `1/2` in closed loop with the program, with the noise `0`, is an
+environment of `TheoremUnified` on the coin space, and the regret against it is `0`. -/
+theorem progFixed_zero {d : ℕ} (P : List InstrO) {K : Set (E d)} (hK : Convex ℝ K) (hne : K.Nonempty)
+    (orc : (Fin d → ℚ) → ℕ → Bool) (s0 : State d) (n : ℕ) {r0 : ℝ} (hr0 : 0 < r0) (D D' : ℕ → ℕ) :
+    ProgProbFixed P K orc s0 n r0 D D' 0 1 := by
+  sorry
+
+/-- The hypotheses of clause (a) of `TheoremLowerMain` hold together at `d = 4·10^6`, `n = d^10`, `δ = 2^{-d^4}`,
+with `log (1/δ) = d^4 log 2 ≥ 60`, so that the `δ` term is read there. -/
+theorem lowerMain_a_hyps_satisfiable :
+    ∃ (d n : ℕ) (δ : ℝ), 1 ≤ d ∧ 1 ≤ n ∧ 0 < δ ∧ δ < 1 / 2 ∧ 4000000 ≤ d ∧ d ^ 10 ≤ n ∧
+      Real.log (1 / δ) ≤ n / (d : ℝ) ^ 6 ∧ 60 ≤ Real.log (1 / δ) := by
+  sorry
+
+/-- Every hypothesis of `TheoremLowerMain` and of its clause (a) holds at one point: `d = 4·10^6`, `n = d^10`,
+`δ = 2^{-d^4}` (with `log (1/δ) ≥ 60`), the closed unit ball about `0` (`r0 = R0 = 1`), a body of `BodyU`, and the
+constant learner `0` on `Unit` with the Dirac measure. -/
+theorem lowerMain_hyps_satisfiable :
+    ∃ (d n : ℕ) (a : E d) (r0 R0 : ℝ) (K : Set (E d)) (δ : ℝ),
+      1 ≤ d ∧ 1 ≤ n ∧ BodyU K a r0 R0 ∧ IsProbabilityMeasure (Measure.dirac ()) ∧
+      IsLearnerAd K n (fun _ _ _ _ => 0 : Learner Unit d) ∧
+      0 < δ ∧ δ < 1 / 2 ∧ 4000000 ≤ d ∧ d ^ 10 ≤ n ∧ Real.log (1 / δ) ≤ n / (d : ℝ) ^ 6 ∧
+      60 ≤ Real.log (1 / δ) := by
+  sorry
+
+/-- Every hypothesis of `TheoremLowerMainProg` and of its clause (a) at `δ' = δ` holds at one point: `d = 4·10^6`,
+`n = d^10`, the rational `δ = 2^{-d^4}`, the closed unit ball about the rational centre `0` (`r0 = R0 = 1`) with a weak
+membership oracle, and the three-instruction program of `progU_hyps_satisfiable`, which meets `MachineOK` with the
+windows `D = D' = 0` and some budget `B`; there `log (1/δ) ≥ 60`. -/
+theorem lowerMainProg_a_hyps_satisfiable :
+    ∃ (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (K : Set (E d)) (orc : (Fin d → ℚ) → ℕ → Bool) (P : List InstrO)
+      (B : ℝ) (D D' : ℕ → ℕ),
+      1 ≤ d ∧ 1 ≤ n ∧ 0 < δ ∧ δ < 1 ∧ 0 < r0 ∧ r0 ≤ R0 ∧ IsCompact K ∧ Convex ℝ K ∧
+      Metric.closedBall (toE a) (r0 : ℝ) ⊆ K ∧ K ⊆ Metric.closedBall (toE a) (R0 : ℝ) ∧
+      WeakMemOracle K orc ∧ MachineOK P K orc (initU d n δ r0 R0 a) n B D D' ∧
+      (0 : ℝ) < δ ∧ (δ : ℝ) < 1 / 2 ∧ 4000000 ≤ d ∧ d ^ 10 ≤ n ∧ Real.log (1 / (δ : ℝ)) ≤ n / (d : ℝ) ^ 6 ∧
+      60 ≤ Real.log (1 / (δ : ℝ)) := by
+  sorry
+
+/-- `TheoremGrowFixed` implies `TheoremGrowG`: a strategy with losses fixed in advance is one of `StratsLowU`. -/
+theorem growG_of_growFixed (h : TheoremGrowFixed) : TheoremGrowG := by
+  sorry
+
+/-- `TheoremGrowFixedProg` implies `TheoremGrowGProg`. -/
+theorem growGProg_of_growFixedProg (h : TheoremGrowFixedProg) : TheoremGrowGProg := by
+  sorry
+
+/-- `TheoremMinimaxTwoSided` implies `TheoremMinimaxMatched`: drop the clause for `δ < 1/2` of `TheoremMinimaxQ`. -/
+theorem minimaxMatched_of_twoSided (h : TheoremMinimaxTwoSided) : TheoremMinimaxMatched := by
+  sorry
+
+/-- `TheoremMinimaxTwoSided` implies `TheoremMinimaxQ`, at the constant `2 max(C, 0)`: the upper threshold
+`C (d^{3/2} √n log^5(2dn) + d √(n log(2/δ)) log^{9/2}(2dn))` is at most `2 max(C, 0) d^{3/2} √n log^5(2dn/δ)`
+(`UW.thrUW_le`); the cost bound and the lower clauses are the same, the matched clause is dropped. -/
+theorem minimaxQ_of_twoSided (h : TheoremMinimaxTwoSided) : TheoremMinimaxQ := by
+  sorry
+
+end V25.V25Sanity
+
+EOT
+}
+# Two non-vacuity witnesses of StatementMinimax.lean, which the solution proves in AdversarialBco/Minimax/Sanity.lean and
+# config-minimax-q.json also names: the theorems of Corollary 1.5 have their checks beside them.
+blockMMS() {
+  cat <<'EOT'
+namespace Minimax.MinimaxSanity
+
+open BitRAM BitRAMO
+
+/-- The payoffs of every learner of `Learners` on a convex nonempty `K` form nonempty sets inside `[0, n]` for the mean
+and inside `[-n, n]` for the quantile at every level `δ' < 1`. -/
+theorem payoffs_bounded {d : ℕ} (K : Set (E d)) (orc : (Fin d → ℚ) → ℕ → Bool) (s0 : State d) (n : ℕ)
+    (ℓ : ProgWin) (hK : Convex ℝ K) (hne : K.Nonempty) (hℓ : ℓ ∈ Learners K orc s0 n) :
+    (payoffs K n s0 orc meanPosOf ℓ).Nonempty ∧ payoffs K n s0 orc meanPosOf ℓ ⊆ Set.Icc 0 (n : ℝ) ∧
+      ∀ δ' : ℝ, δ' < 1 → (payoffs K n s0 orc (quantileOf δ') ℓ).Nonempty ∧
+        payoffs K n s0 orc (quantileOf δ') ℓ ⊆ Set.Icc (-(n : ℝ)) n := by
+  sorry
+
+/-- The mean of the positive part read from the tail of an almost everywhere strongly measurable `X` is
+`∫ max(X, 0) dμ`. -/
+theorem meanPosOf_tail_eq_integral {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → ℝ)
+    (hX : AEStronglyMeasurable X μ) : meanPosOf (fun u => μ {ω | u < X ω}) = ∫ ω, max (X ω) 0 ∂μ := by
+  sorry
+
+end Minimax.MinimaxSanity
+
+EOT
+}
 chUnified() {
   header
   cat <<'EOT'
@@ -610,22 +770,25 @@ EOT
   blockLUB
   printf 'end AdversarialBco\n'
 }
-chMatched() {
+chV25() {
   header
   cat <<'EOT'
--- Comparator challenge of config-matched.json: AdversarialBco/StatementMatched.lean verbatim over the eleventh and
--- twelfth modules, Theorem UW, its three theorems, the reduction and seven non-vacuity witnesses, each proved by
--- `sorry` (code/formal-proof/challenges.sh). Nothing imports this module; the warnings `declaration uses sorry` are
--- expected.
+-- Comparator challenge of config-v25.json: AdversarialBco/StatementV25.lean verbatim over the fourteenth and fifteenth
+-- modules, its five theorems, their four implications to the theorems of StatementMatched.lean and
+-- StatementMinimaxQ.lean and seventeen non-vacuity witnesses, each proved by `sorry` (code/formal-proof/challenges.sh).
+-- Nothing imports this module; the warnings `declaration uses sorry` are expected.
 module
 
-public import AdversarialBco.ChallengeBase.StatementMinimaxQ
-public import AdversarialBco.ChallengeBase.StatementUW
+public import AdversarialBco.ChallengeBase.StatementMatched
+public import AdversarialBco.ChallengeBase.HalfStrat
 EOT
-  imports "$sma"
+  imports "$sv"
   printf '\n@[expose] public section\n\n'
-  body "$sma" | sed '$d'
-  blockMM
+  body "$sv" | sed '$d'
+  blockV25
+  blockMMW
+  blockV25S
+  blockMMS
   printf 'end AdversarialBco\n'
 }
 # The non-vacuity witnesses of the bit-model statement, which the solution proves in
@@ -681,64 +844,16 @@ that the solution module `AdversarialBco.Conj1BitHP.Main` proves.'
   bitWitnesses
   printf 'end AdversarialBco\n'
 }
-# The non-vacuity witnesses of `TheoremConj1Upper`, which the solution proves in AdversarialBco/Conj1/Sanity.lean and
-# config-conj1.json names: the hypotheses hold together for every dimension and horizon with a strategy that reads the
-# observations, the law of the runs is a probability measure, and the empty program fails the cost clause.
-chConj1() {
-  header
-  cat <<'EOT'
--- Comparator challenge of config-conj1.json: the theorem `theoremConj1Upper` and three non-vacuity witnesses, each
--- proved by `sorry`, over the copy of AdversarialBco/StatementConj1.lean (code/formal-proof/challenges.sh). Nothing
--- imports this module; the warnings `declaration uses sorry` are expected.
-module
-
-public import AdversarialBco.ChallengeBase.StatementConj1
-
-@[expose] public section
-
-open MeasureTheory
-
-namespace AdversarialBco
-
-EOT
-  sorries theoremConj1Upper TheoremConj1Upper 'The upper bound on a convex body given by a membership oracle, on the real RAM: the theorem that the solution
-module `AdversarialBco.Conj1.Main` proves.'
-  cat <<'EOT'
-namespace RealRAM.Conj1Sanity
-
-/-- The hypotheses hold together for every `d` and `n`, with a strategy of the class whose loss of round `1` reads the
-observation of round `0`. -/
-theorem hyps_satisfiable_exists (d n : ℕ) :
-    ∃ (r0 R0 δ : ℝ) (K : Set (E d)) (σ : Strategy d) (ν : Measure (ℕ → ℝ)),
-      0 < r0 ∧ r0 ≤ R0 ∧ 0 < δ ∧ δ < 1 ∧ IsCompact K ∧ Convex ℝ K ∧ Metric.closedBall 0 r0 ⊆ K ∧
-        K ⊆ Metric.closedBall 0 R0 ∧ σ ∈ Strats K n ∧ NoiseOK ν ∧
-        ∀ (x : Fin 1 → E d) (y : E d), σ 1 x (fun _ => 0) y ≠ σ 1 x (fun _ => 1) y := by
-  sorry
-
-/-- The law of the runs in the regret clause is a probability measure for every noise law that meets `NoiseOK`. -/
-theorem isProbabilityMeasure_runs (ν : Measure (ℕ → ℝ)) (h : NoiseOK ν) :
-    IsProbabilityMeasure (gaussStream.prod ν) := by
-  sorry
-
-/-- The empty program never plays: it fails the cost clause on every instance. -/
-theorem nil_not_costOKAd {d : ℕ} (g : GameAd d) (n : ℕ) (r0 R0 δ B0 B : ℝ) :
-    ¬ CostOKAd [] g (init d n r0 R0 δ) n B0 B := by
-  sorry
-
-end RealRAM.Conj1Sanity
-
-end AdversarialBco
-EOT
-}
 pairs="base1:$d/ChallengeBase/StatementPoly.lean base2:$d/ChallengeBase/StatementConj1.lean
 base3:$d/ChallengeBase/StatementConj1Poly.lean base4:$d/ChallengeBase/StatementBitRAM.lean
 base5:$d/ChallengeBase/StatementConj1Lower.lean base6:$d/ChallengeBase/StatementBitRAMO.lean
 base7:$d/ChallengeBase/StatementUnified.lean base8:$d/ChallengeBase/StatementUnifiedLower.lean
 base9:$d/ChallengeBase/StatementMinimax.lean base10:$d/ChallengeBase/StatementConj1LowerPolyD.lean
 base11:$d/ChallengeBase/StatementMinimaxQ.lean base12:$d/ChallengeBase/StatementUW.lean
-base13:$d/ChallengeBase/StatementConj1Bit.lean
+base13:$d/ChallengeBase/StatementConj1Bit.lean base14:$d/ChallengeBase/StatementMatched.lean
+base15:$d/ChallengeBase/HalfStrat.lean
 chUnified:$d/ChallengeUnified.lean chUW:$d/ChallengeUW.lean chMinimaxQ:$d/ChallengeMinimaxQ.lean
-chMatched:$d/ChallengeMatched.lean chBitHP:$d/ChallengeConj1BitHP.lean chConj1:$d/ChallengeConj1.lean"
+chV25:$d/ChallengeV25.lean chBitHP:$d/ChallengeConj1BitHP.lean"
 if [ "${1:-}" = --write ]; then
   mkdir -p $d/ChallengeBase
   for p in $pairs; do "${p%%:*}" > "${p#*:}"; done

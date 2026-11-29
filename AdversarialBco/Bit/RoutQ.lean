@@ -48,7 +48,7 @@ Choices against the procedures of the paper, none of which changes the statement
 
 namespace AdversarialBco.Bit.RQ
 
-open AdversarialBco.Bit.BLP (CallQ Routines)
+open AdversarialBco.Bit.BLP (CallQ)
 open AdversarialBco.BitRAM (readCoins)
 open Matrix
 
@@ -359,7 +359,7 @@ def triNeQ (d ℓ : ℕ) : ℕ :=
   Nat.clog 2 ⌈16 * triD2Q d * (2 * (3 / 2 * (triGuQ d + triBuQ d)) ^ 2 + 4 * triGuQ d ^ 2 * ℓ) /
     (9 * triEloQ d ^ 2)⌉₊
 
-/-- `triJs`, the step `2^{-j_s}`. -/
+/-- The step `2^{-j_s}` of a stage. -/
 def triJsQ (d ℓ : ℕ) : ℕ := Nat.clog 4 ⌈(triGuQ d + triBuQ d) ^ 2 * 2 ^ triNeQ d ℓ / triD2Q d⌉₊
 
 /-- `triBg = 4 k_g`. -/

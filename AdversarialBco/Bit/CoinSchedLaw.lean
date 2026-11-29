@@ -14,18 +14,15 @@ public import AdversarialBco.Conj1Bit.Sanity
 @[expose] public section
 
 /-!
-# The schedule of Bit/CoinSched.lean meets (W0)
+# The schedule of Bit/CoinSched.lean: the law of the coins of a block
 
-* `w0Law_beta`: for `0 < B`, the digit map `beta d K0 B` is measurable and carries the Gaussian stream to the fair
-  coins (`W0Law`, the digit-map lemma).
-* `grp_odd`: the groups `grp d K0 B` of the prologue coins lie in the odd terms of the stream.
+* `blk_law`: the `2B` coins of one block, on a pair of independent standard Gaussians, are fair independent coins.
 * `readCoins_blk_u`, `readCoins_blk_w`: the integers BL reads off block `q` of round `t` are the cells
   `⌈2^B u⌉ - 1`, `⌈2^B w⌉ - 1` of the exact pair `(u, w) = bmInv` of the block's two terms of the stream.
 
-Proof of the law: the pairs of the stream of distinct blocks are disjoint (`pairIdx_injective`), so the blocks' pairs
-are independent standard Gaussian pairs; on one block `bmInv` carries the pair to two independent uniforms on `(0, 1]`
-(`map_bmInv`, from `boxMuller_law2` and `bmInv_bm`), whose `B` digits each are fair independent coins (`dig_cell`,
-from `dyadic_cell`); the coins are distinct slots of distinct blocks (`coinIdx_injective`).
+Proof of the law: distinct blocks read disjoint pairs of the stream (`pairIdx_injective`); on one block `bmInv`
+carries the pair to two independent uniforms on `(0, 1]` (`map_bmInv`, from `boxMuller_law2` and `bmInv_bm`), whose
+`B` digits each are fair independent coins (`dig_cell`, from `dyadic_cell`).
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -96,187 +93,6 @@ theorem pairIdx_injective (d : ℕ) : Function.Injective (pairIdx d) := by
       rw [← Nat.div_add_mod k (nBlk d), ← Nat.div_add_mod k' (nBlk d), ht, hqq.1]
     subst hk
     exact Prod.ext rfl (Fin.ext hqq.2)
-
-/-- The slot of coin `j`: its block and its position in the block. -/
-def coinIdx (K0 B : ℕ) (hB : 0 < B) (j : ℕ) : (ℕ ⊕ ℕ) × Fin (2 * B) :=
-  (blkOf K0 B j, ⟨posOf K0 B j, posOf_lt hB j⟩)
-
-theorem coinIdx_injective {K0 B : ℕ} (hB : 0 < B) : Function.Injective (coinIdx K0 B hB) := by
-  intro x y h
-  unfold coinIdx at h
-  rcases Prod.ext_iff.mp h with ⟨h_blk, h_fin⟩
-  have h_pos : posOf K0 B x = posOf K0 B y := by
-    simpa [Fin.ext_iff] using h_fin
-  by_cases hx : x < K0
-  · by_cases hy : y < K0
-    · -- both < K0
-      simp [blkOf, hx, hy] at h_blk
-      have h_div : x / (2 * B) = y / (2 * B) := by simpa using h_blk
-      simp [posOf, hx, hy] at h_pos
-      calc
-        x = 2 * B * (x / (2 * B)) + x % (2 * B) := (Nat.div_add_mod x (2 * B)).symm
-        _ = 2 * B * (y / (2 * B)) + y % (2 * B) := by rw [h_div, h_pos]
-        _ = y := Nat.div_add_mod y (2 * B)
-    · -- x < K0, y ≥ K0
-      simp [blkOf, hx, hy] at h_blk
-  · by_cases hy : y < K0
-    · -- x ≥ K0, y < K0
-      simp [blkOf, hx, hy] at h_blk
-    · -- both ≥ K0
-      simp [blkOf, posOf, hx, hy] at h_blk h_pos
-      have h_div : (x - K0) / (2 * B) = (y - K0) / (2 * B) := by simpa using h_blk
-      have hx_sub : x = K0 + (x - K0) := by omega
-      have hy_sub : y = K0 + (y - K0) := by omega
-      have h_eq : x - K0 = y - K0 := by
-        calc
-          x - K0 = 2 * B * ((x - K0) / (2 * B)) + (x - K0) % (2 * B) := (Nat.div_add_mod (x - K0) (2 * B)).symm
-          _ = 2 * B * ((y - K0) / (2 * B)) + (y - K0) % (2 * B) := by rw [h_div, h_pos]
-          _ = y - K0 := Nat.div_add_mod (y - K0) (2 * B)
-      rw [hx_sub, hy_sub, h_eq]
-
-theorem grp_past (d K0 B t : ℕ) : ∀ j ∈ rdBefore d K0 B t, grp d K0 B j ⊆ idxC d t := by
-  intro j hj
-  rw [rdBefore, Set.mem_setOf_eq] at hj
-  rw [blkStart] at hj
-  simp at hj
-  -- hj : j < K0 + 2 * B * (t * nBlk d)
-  rw [grp]
-  intro x hx
-  simp [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with (hx | hx)
-  · -- hx : x = (pairOf d (blkOf K0 B j)).1
-    rw [hx]
-    by_cases hjk : j < K0
-    · -- j < K0: odd terms from prologue blocks
-      rw [blkOf, if_pos hjk]
-      rw [pairOf]
-      simp
-      rw [idxC, Set.mem_union, Set.mem_setOf_eq, Set.mem_setOf_eq]
-      left
-      omega
-    · -- K0 ≤ j: round blocks
-      have hK0j : K0 ≤ j := Nat.le_of_not_lt hjk
-      rw [blkOf, if_neg (by omega)]
-      set k := (j - K0) / (2 * B) with hkdef
-      have hsub : j - K0 < 2 * B * (t * nBlk d) := by omega
-      have hpos2B : 0 < 2 * B := by
-        by_contra! h
-        have hB0 : 2 * B = 0 := by omega
-        have hB0' : B = 0 := by omega
-        subst hB0'
-        simp at hj
-        omega
-      have hk_lt : k < t * nBlk d := by
-        rw [hkdef]
-        rw [Nat.div_lt_iff_lt_mul hpos2B]
-        -- need: j - K0 < (t * nBlk d) * (2 * B)
-        -- which is the same as hsub (up to commutativity)
-        simpa [mul_comm, mul_left_comm, mul_assoc] using hsub
-      have hnBlk_pos : 0 < nBlk d := by
-        dsimp [nBlk]
-        omega
-      set t' := k / nBlk d with ht'def
-      have ht'_lt_t : t' < t := by
-        rw [ht'def]
-        rw [Nat.div_lt_iff_lt_mul hnBlk_pos]
-        exact hk_lt
-      rw [pairOf]
-      split
-      · -- case: k % nBlk d + 1 = nBlk d
-        -- goal: (cIdx d (k / nBlk d) (d + 1), cIdx d (k / nBlk d) (d + 2)).1 ∈ idxC d t
-        simp
-        -- goal: cIdx d (k / nBlk d) (d + 1) ∈ idxC d t
-        rw [idxC, Set.mem_union, Set.mem_setOf_eq, Set.mem_setOf_eq]
-        right
-        dsimp [cIdx]
-        have hc : d + 1 < d + 5 := by omega
-        nlinarith
-      · -- case: k % nBlk d + 1 ≠ nBlk d
-        -- goal: (cIdx d (k / nBlk d) (2 * (k % nBlk d)), cIdx d (k / nBlk d) (2 * (k % nBlk d) + 1)).1 ∈ idxC d t
-        simp
-        -- goal: cIdx d (k / nBlk d) (2 * (k % nBlk d)) ∈ idxC d t
-        rw [idxC, Set.mem_union, Set.mem_setOf_eq, Set.mem_setOf_eq]
-        right
-        dsimp [cIdx]
-        -- need: 2 * ((k / nBlk d) * (d + 5) + 2 * (k % nBlk d)) < 2 * (t * (d + 5))
-        -- We know k % nBlk d < nBlk d
-        have hmod : k % nBlk d < nBlk d := Nat.mod_lt _ hnBlk_pos
-        -- So 2*(k%nBlk d) + 1 ≤ 2*nBlk d - 1 < d + 5
-        have hc : 2 * (k % nBlk d) < d + 5 := by
-          dsimp [nBlk] at hmod ⊢
-          omega
-        nlinarith
-  · -- hx : x = (pairOf d (blkOf K0 B j)).2
-    rw [hx]
-    by_cases hjk : j < K0
-    · -- j < K0: odd terms from prologue blocks
-      rw [blkOf, if_pos hjk]
-      rw [pairOf]
-      simp
-      rw [idxC, Set.mem_union, Set.mem_setOf_eq, Set.mem_setOf_eq]
-      left
-      omega
-    · -- K0 ≤ j: round blocks
-      have hK0j : K0 ≤ j := Nat.le_of_not_lt hjk
-      rw [blkOf, if_neg (by omega)]
-      set k := (j - K0) / (2 * B) with hkdef
-      have hsub : j - K0 < 2 * B * (t * nBlk d) := by omega
-      have hpos2B : 0 < 2 * B := by
-        by_contra! h
-        have hB0 : 2 * B = 0 := by omega
-        have hB0' : B = 0 := by omega
-        subst hB0'
-        simp at hj
-        omega
-      have hk_lt : k < t * nBlk d := by
-        rw [hkdef]
-        rw [Nat.div_lt_iff_lt_mul hpos2B]
-        simpa [mul_comm, mul_left_comm, mul_assoc] using hsub
-      have hnBlk_pos : 0 < nBlk d := by
-        dsimp [nBlk]
-        omega
-      set t' := k / nBlk d with ht'def
-      have ht'_lt_t : t' < t := by
-        rw [ht'def]
-        rw [Nat.div_lt_iff_lt_mul hnBlk_pos]
-        exact hk_lt
-      rw [pairOf]
-      split
-      · -- case: k % nBlk d + 1 = nBlk d
-        -- goal: (cIdx d (k / nBlk d) (d + 1), cIdx d (k / nBlk d) (d + 2)).2 ∈ idxC d t
-        simp
-        -- goal: cIdx d (k / nBlk d) (d + 2) ∈ idxC d t
-        rw [idxC, Set.mem_union, Set.mem_setOf_eq, Set.mem_setOf_eq]
-        right
-        dsimp [cIdx]
-        have hc : d + 2 < d + 5 := by omega
-        nlinarith
-      · -- case: k % nBlk d + 1 ≠ nBlk d
-        -- goal: (cIdx d (k / nBlk d) (2 * (k % nBlk d)), cIdx d (k / nBlk d) (2 * (k % nBlk d) + 1)).2 ∈ idxC d t
-        simp
-        -- goal: cIdx d (k / nBlk d) (2 * (k % nBlk d) + 1) ∈ idxC d t
-        rw [idxC, Set.mem_union, Set.mem_setOf_eq, Set.mem_setOf_eq]
-        right
-        dsimp [cIdx]
-        have hmod : k % nBlk d < nBlk d := Nat.mod_lt _ hnBlk_pos
-        have hc : 2 * (k % nBlk d) + 1 < d + 5 := by
-          dsimp [nBlk] at hmod ⊢
-          omega
-        nlinarith
-
-/-- The coins of the prologue read odd terms of the stream only. -/
-theorem grp_odd {d K0 B j : ℕ} (hj : j < K0) : grp d K0 B j ⊆ {i | i % 2 = 1} := by
-  have hblk : blkOf K0 B j = .inl (j / (2 * B)) := by
-    simp [blkOf, hj]
-  rw [grp, hblk]
-  simp [pairOf, Set.insert_subset_iff, Set.singleton_subset_iff]
-  have h_even : ∀ k : ℕ, (4 * k) % 2 = 0 := by
-    intro k
-    rw [Nat.mul_mod]
-    norm_num
-  refine ⟨?_, ?_⟩
-  · rw [Nat.add_mod, h_even (j / (2 * B))]
-  · rw [Nat.add_mod, h_even (j / (2 * B))]
 
 /-! ## The integers read off a block -/
 
@@ -467,15 +283,6 @@ theorem measurable_blkCoin (B s : ℕ) : Measurable fun p : ℝ × ℝ => blkCoi
     have h_testBit : Measurable (fun n : ℕ => n.testBit (B - 1 - (s - B))) :=
       Measurable.of_discrete
     exact h_testBit.comp h_cellIdx_snd
-
-theorem measurable_beta (d K0 B : ℕ) : Measurable (beta d K0 B) := by
-  refine measurable_pi_iff.mpr fun j => ?_
-  unfold beta
-  have h_inner : Measurable (fun x : ℕ → ℝ => (x (pairOf d (blkOf K0 B j)).1, x (pairOf d (blkOf K0 B j)).2)) :=
-    (measurable_pi_apply _).prodMk (measurable_pi_apply _)
-  have h_outer : Measurable (fun p : ℝ × ℝ => blkCoin B p (posOf K0 B j)) :=
-    measurable_blkCoin B (posOf K0 B j)
-  exact h_outer.comp h_inner
 
 /-! ## The law of one block -/
 
@@ -956,80 +763,4 @@ theorem measurable_blkMap (B : ℕ) : Measurable (blkMap B) :=
   measurable_pi_iff.mpr fun s =>
     (measurable_blkCoin B s).comp ((measurable_pi_apply 0).prodMk (measurable_pi_apply 1))
 
-/-- The digit map in five steps: the pairs of the blocks, curried; the block map on each block; uncurried; the slots
-of the coins. -/
-theorem beta_eq_comp (d K0 B : ℕ) (hB : 0 < B) :
-    beta d K0 B =
-      ((((fun z : (ℕ ⊕ ℕ) × Fin (2 * B) → Bool => fun j => z (coinIdx K0 B hB j)) ∘
-        (MeasurableEquiv.curry (ℕ ⊕ ℕ) (Fin (2 * B)) Bool).symm) ∘
-        (fun y : (ℕ ⊕ ℕ) → Fin 2 → ℝ => fun a => blkMap B (y a))) ∘
-        (MeasurableEquiv.curry (ℕ ⊕ ℕ) (Fin 2) ℝ)) ∘
-        (fun x : ℕ → ℝ => fun p => x (pairIdx d p)) := by
-  funext x j
-  simp [beta, coinIdx, blkMap, pairIdx, MeasurableEquiv.coe_curry, MeasurableEquiv.coe_curry_symm]
-
-/-- (W0-LEAN): the digit map of the schedule meets `W0Law`. -/
-theorem w0Law_beta (d K0 B : ℕ) (hB : 0 < B) : W0Law (beta d K0 B) := by
-  refine ⟨measurable_beta d K0 B, ?_⟩
-  have hF1 : Measurable fun x : ℕ → ℝ => fun p => x (pairIdx d p) :=
-    measurable_pi_iff.mpr fun p => measurable_pi_apply _
-  have hF2 := (MeasurableEquiv.curry (ℕ ⊕ ℕ) (Fin 2) ℝ).measurable
-  have hF3 : Measurable fun y : (ℕ ⊕ ℕ) → Fin 2 → ℝ => fun a => blkMap B (y a) :=
-    measurable_pi_iff.mpr fun a => (measurable_blkMap B).comp (measurable_pi_apply a)
-  have hF4 := (MeasurableEquiv.curry (ℕ ⊕ ℕ) (Fin (2 * B)) Bool).symm.measurable
-  have hF5 : Measurable fun z : (ℕ ⊕ ℕ) × Fin (2 * B) → Bool => fun j => z (coinIdx K0 B hB j) :=
-    measurable_pi_iff.mpr fun j => measurable_pi_apply _
-  have h1 : gaussStream.map (fun x : ℕ → ℝ => fun p => x (pairIdx d p)) =
-      Measure.infinitePi fun _ : (ℕ ⊕ ℕ) × Fin 2 => gaussianReal 0 1 :=
-    infinitePi_map_comp_injective (gaussianReal 0 1) (pairIdx_injective d)
-  have h2 : (Measure.infinitePi fun _ : (ℕ ⊕ ℕ) × Fin 2 => gaussianReal 0 1).map
-      (MeasurableEquiv.curry (ℕ ⊕ ℕ) (Fin 2) ℝ) =
-      Measure.infinitePi fun _ : ℕ ⊕ ℕ => Measure.infinitePi fun _ : Fin 2 => gaussianReal 0 1 :=
-    Measure.infinitePi_map_curry (fun _ _ => gaussianReal 0 1)
-  have h3 : (Measure.infinitePi fun _ : ℕ ⊕ ℕ => Measure.infinitePi fun _ : Fin 2 => gaussianReal 0 1).map
-      (fun y : (ℕ ⊕ ℕ) → Fin 2 → ℝ => fun a => blkMap B (y a)) =
-      Measure.infinitePi fun _ : ℕ ⊕ ℕ => Measure.infinitePi fun _ : Fin (2 * B) => coinLaw := by
-    rw [Measure.infinitePi_map_pi _ (f := fun _ => blkMap B) fun _ => measurable_blkMap B]
-    congr 1
-    funext a
-    rw [Measure.infinitePi_eq_pi, Measure.infinitePi_eq_pi]
-    exact blk_law B
-  have h4 : (Measure.infinitePi fun _ : ℕ ⊕ ℕ => Measure.infinitePi fun _ : Fin (2 * B) => coinLaw).map
-      (MeasurableEquiv.curry (ℕ ⊕ ℕ) (Fin (2 * B)) Bool).symm =
-      Measure.infinitePi fun _ : (ℕ ⊕ ℕ) × Fin (2 * B) => coinLaw :=
-    Measure.infinitePi_map_curry_symm (fun _ _ => coinLaw)
-  have h5 : (Measure.infinitePi fun _ : (ℕ ⊕ ℕ) × Fin (2 * B) => coinLaw).map
-      (fun z : (ℕ ⊕ ℕ) × Fin (2 * B) → Bool => fun j => z (coinIdx K0 B hB j)) = coinStream :=
-    infinitePi_map_comp_injective coinLaw (coinIdx_injective hB)
-  rw [beta_eq_comp d K0 B hB, ← Measure.map_map (((hF5.comp hF4).comp hF3).comp hF2) hF1, h1,
-    ← Measure.map_map ((hF5.comp hF4).comp hF3) hF2, h2, ← Measure.map_map (hF5.comp hF4) hF3, h3,
-    ← Measure.map_map hF5 hF4, h4, h5]
-
-/-! ## The coins read before round `t` are known before round `t` -/
-
-/-- A coin read before round `t` is measurable in the coupled filtration at `t`. -/
-theorem meas_beta_c (d K0 B t j : ℕ) (hj : j < blkStart d K0 B t 0) :
-    Measurable[cσ d t] fun ω : WΩ => beta d K0 B ω.1 j := by
-  have hg := grp_past d K0 B t j hj
-  have hc : ∀ i ∈ grp d K0 B j, Measurable[cσ d t] fun ω : WΩ => ω.1 i := fun i hi =>
-    meas_coord i ((le_iSup₂ (f := fun i (_ : i ∈ idxC d t) => gσ i) i (hg hi)).trans le_sup_left)
-  have ha := hc (pairOf d (blkOf K0 B j)).1 (by simp [grp])
-  have hb := hc (pairOf d (blkOf K0 B j)).2 (by simp [grp])
-  exact (measurable_blkCoin B (posOf K0 B j)).comp (ha.prodMk hb)
-
-/-- A map of the coins that reads only the coins `j < N`, all read before round `t`, is measurable in the coupled
-filtration at `t`, for any codomain. -/
-theorem meas_comp_beta {Y : Type*} [MeasurableSpace Y] (d K0 B t N : ℕ) (hN : N ≤ blkStart d K0 B t 0)
-    (f : (ℕ → Bool) → Y) (hf : ∀ cs cs' : ℕ → Bool, (∀ j < N, cs j = cs' j) → f cs = f cs') :
-    Measurable[cσ d t] fun ω : WΩ => f (beta d K0 B ω.1) := by
-  let g : (Fin N → Bool) → Y := fun c => f fun j => if h : j < N then c ⟨j, h⟩ else false
-  have hg : Measurable g := measurable_of_countable g
-  have hc : Measurable[cσ d t] fun ω : WΩ => fun j : Fin N => beta d K0 B ω.1 j :=
-    (@measurable_pi_iff WΩ (Fin N) (fun _ => Bool) (cσ d t) _ _).mpr fun j =>
-      meas_beta_c d K0 B t j (lt_of_lt_of_le j.2 hN)
-  have heq : (fun ω : WΩ => f (beta d K0 B ω.1)) = g ∘ fun ω : WΩ => fun j : Fin N => beta d K0 B ω.1 j := by
-    funext ω
-    exact hf _ _ fun j hj => by simp [hj]
-  rw [heq]
-  exact hg.comp hc
 end AdversarialBco.Bit.Sched

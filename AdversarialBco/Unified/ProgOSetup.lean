@@ -179,14 +179,6 @@ def ModeSpecO (xmode : Layout → XCmdO) (C nS nN nA : ℕ) : Prop :=
       σ'.sc sMode = ((if PF < 2 * ep then 0 else if 0 < fl then 1 else 2 : ℤ) : ℝ) ∧ σ'.draws = σ.draws ∧
       FrameA (fun y => y = sMode ∨ y = 124) (fun _ => False) (fun _ _ => False) σ σ')
 
-/-! ## The program of the setup -/
-
-/-- **BL-O's setup** after the machine's: P0, PARAM at `k_δ`, `sZ := 0`, TRI-OGD-O, the coin count, the cross check,
-v2.1's epoch start, the mode. -/
-def xinitO (xp0 xpar xtri xcoins xcross xmode : Layout → XCmdO) (L : Layout) : XCmdO :=
-  .seq (xp0 L) (.seq (xpar L) (.seq (.base (toX (VL.sconst L sZ 0))) (.seq (xtri L) (.seq (xcoins L)
-    (.seq (xcross L) (.seq (.base (xepoch L)) (xmode L)))))))
-
 /-! ## Facts on the cells -/
 
 /-- `omega` after unfolding the names of BL's cells and of the setup's frames. -/
@@ -262,17 +254,6 @@ theorem posBnd_of_posInO {σ : Env d} {o a s : ℕ} {c : CfgO d} (h : PosIn σ o
 /-- An integer slot read twice. -/
 theorem int_of_sc {σ : Env d} {y : ℕ} {z w : ℤ} (h1 : σ.sc y = z) (h2 : σ.sc y = w) : z = w := by
   exact_mod_cast h1.symm.trans h2
-
-/-! ## PARAM's grid facts -/
-
-/-- `1/2 < ε'` on the grid `2^{-pF}`: PARAM rounds `ε'` up. -/
-theorem parN_half_iff (ne d n : ℕ) :
-    1 / 2 < (parN ne d n).eps ↔ (2 : ℤ) ^ (parN ne d n).pF < 2 * qn (parN ne d n).pF (parN ne d n).eps :=
-  half_lt_up_iff _ _
-
-theorem parN_onG_A0 (ne d n : ℕ) : OnG (parN ne d n).p (parN ne d n).A0 := onG_rnd_s _ _
-
-theorem parN_onG_B0 (ne d n : ℕ) : OnG (parN ne d n).p (parN ne d n).B0 := onG_rnd_s _ _
 
 /-! ## The end of the setup is BL-O's invariant -/
 
@@ -446,206 +427,6 @@ theorem setupO_bounds (W C0 k0 Cp kp Ct kt Cc kc Cx kx Cm e : ℕ) (he : e ≤ 2
   rw [hcs]
   refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
-/-! ## The assembly -/
-
-set_option maxHeartbeats 8000000 in
-/-- **The setup contract from the sub-block contracts.** With room `172` slots, `48` registers and `16` arrays (v2.1's
-epoch start), the contracts of P0, PARAM at `k_δ`, TRI-OGD-O, the coin count, the cross check and the mode give
-`SetupSpecO` for `xinitO` at the constants `csO`, `ksO`. -/
-theorem setupSpecO_of {xp0 xpar xtri xcoins xcross xmode : Layout → XCmdO}
-    {C0 k0 Cp kp Ct kt Cc kc Cx kx Cm nS nN nA : ℕ}
-    (h0 : P0SpecO xp0 C0 k0 nS nN nA) (hp : ParamSpecO xpar Cp kp nS nN nA) (ht : TriSpecO xtri Ct kt nS nN nA)
-    (hc : CoinsSpecO xcoins Cc kc nS nN nA) (hx : CrossSpecO xcross Cx kx nS nN nA)
-    (hm : ModeSpecO xmode Cm nS nN nA) (hNS : 172 ≤ nS) (hNN : 48 ≤ nN) (hNA : 16 ≤ nA) :
-    SetupSpecO (xinitO xp0 xpar xtri xcoins xcross xmode) (csO C0 Cp Ct Cc Cx kx Cm) (ksO k0 kp kt kc kx)
-      nS nN nA := by
-  intro d L w n δ r0 R0 a E ℓa ℓ hI hL hR hE hℓ hℓa
-  obtain ⟨hRS, hRN, hRA⟩ := id hR
-  have hd := hI.hd
-  have hep : epochUnits d ≤ 25 * (wU d n δ r0 R0 a + 1) := by unfold epochUnits wU; omega
-  obtain ⟨b0, bp, bt, bc, bx, bs, bW, bK⟩ :=
-    setupO_bounds (wU d n δ r0 R0 a) C0 k0 Cp kp Ct kt Cc kc Cx kx Cm (epochUnits d) hep
-  have hYE : (wU d n δ r0 R0 a + 1) ^ ksO k0 kp kt kc kx ≤ (wU d n δ r0 R0 a + E + 1) ^ ksO k0 kp kt kc kx :=
-    Nat.pow_le_pow_left (by omega) _
-  have hYE' := Nat.mul_le_mul_left (csO C0 Cp Ct Cc Cx kx Cm) hYE
-  have hns : n.size ≤ wU d n δ r0 R0 a ∧ 1 ≤ wU d n δ r0 R0 a := by unfold wU; omega
-  have hnE : (n : ℤ) ≤ 2 ^ E := by
-    have h1 : n < 2 ^ n.size := Nat.lt_size_self n
-    have h2 : 2 ^ n.size ≤ 2 ^ E := Nat.pow_le_pow_right (by norm_num) (by omega)
-    exact_mod_cast (h1.trans_le h2).le
-  have hℓ2 : 2 < ℓ := by omega
-  refine XVO.mono (K := C0 * (wU d n δ r0 R0 a + 1) ^ k0 + (Cp * (wU d n δ r0 R0 a + 1) ^ kp + (1 +
-    (Ct * (wU d n δ r0 R0 a + 1) ^ kt + (Cc * (wU d n δ r0 R0 a + 1) ^ kc + (Cx * (wU d n δ r0 R0 a +
-      (C0 * (wU d n δ r0 R0 a + 1) ^ k0 + (Cp * (wU d n δ r0 R0 a + 1) ^ kp + Ct * (wU d n δ r0 R0 a + 1) ^ kt)) +
-        1) ^ kx + (epochUnits d + Cm)))))))
-    ?_ (by omega) fun _ h => h
-  unfold xinitO
-  -- P0
-  refine XVO.seq (h0 d L w n δ r0 R0 a ℓa ℓ hI hL hR (by omega) (by omega)) fun σ1 h1 => ?_
-  obtain ⟨⟨n1D, n1M, n1Mk, n1One⟩, ⟨c10, c1M, c1N, c1K, c1L, c126, c127, c128, c1Kd⟩, hctr1, ⟨ha1C, ha1⟩, hd1,
-    hr1⟩ := h1
-  -- PARAM at `k_δ`
-  refine XVO.seq (hp d L w n δ r0 R0 a ℓa ℓ σ1 hI hL hR n1D n1One c10 c1M c1N c126 c127 c128 c1Kd (by omega)
-    (by omega)) fun σ2 ⟨hP2, hB2, d2, F2⟩ => ?_
-  -- `sZ := 0`
-  refine XVO.seq (XVO.ofX (XV.sconst hL (x := sZ) (by suomega) 0 rfl (by simp))) fun σ3 e3 => ?_
-  subst e3
-  have n3 : ∀ j, j < rP → (σ2.setSc sZ ((0 : ℚ) : ℝ)).nat j = σ1.nat j := fun j hj => by
-    rw [Env.setSc_nat]; exact F2.1 j (by suomega)
-  have s3 : ∀ y, y ≠ sZ → ¬ SPar y → (σ2.setSc sZ ((0 : ℚ) : ℝ)).sc y = σ1.sc y := fun y h h' => by
-    rw [Env.setSc_sc, if_neg h]; exact F2.2.1 y h'
-  have a3 : ∀ b k, b < 8 → (σ2.setSc sZ ((0 : ℚ) : ℝ)).arr b k = σ1.arr b k := fun b k hb => by
-    rw [Env.setSc_arr]; exact F2.2.2.1 b k (by suomega)
-  have z3 : (σ2.setSc sZ ((0 : ℚ) : ℝ)).sc sZ = 0 := by simp
-  have P3 : ParO (σ2.setSc sZ ((0 : ℚ) : ℝ)) (parO d n δ) :=
-    hP2.congr (fun j _ _ => by rw [Env.setSc_nat]) fun y h1 _ => by rw [Env.setSc_sc, if_neg (by suomega)]
-  have B3 : SlotBnd (σ2.setSc sZ ((0 : ℚ) : ℝ)) 4 22 (Cp * (wU d n δ r0 R0 a + 1) ^ kp) :=
-    hB2.congr fun y h1 _ => by rw [Env.setSc_sc, if_neg (by suomega)]
-  have bas3 : BasO n (σ2.setSc sZ ((0 : ℚ) : ℝ)) :=
-    ⟨(n3 rD (by decide)).trans n1D, (n3 rOne (by decide)).trans n1One, z3,
-      (s3 sN (by decide) (by suomega)).trans c1N, (s3 26 (by decide) (by suomega)).trans c126,
-      (s3 27 (by decide) (by suomega)).trans c127, (s3 28 (by decide) (by suomega)).trans c128⟩
-  have kd3 : (σ2.setSc sZ ((0 : ℚ) : ℝ)).sc sKd = kDel δ := (s3 sKd (by decide) (by suomega)).trans c1Kd
-  have dr3 : (σ2.setSc sZ ((0 : ℚ) : ℝ)).draws = 0 := by rw [Env.setSc_draws, d2, hd1]
-  -- TRI-OGD-O
-  refine XVO.seq (ht d L w n δ r0 R0 a ℓa ℓ _ hI hL hR bas3 kd3 (by omega) (by omega))
-    fun σ4 ⟨hPos4, hLp4, d4, F4⟩ => ?_
-  have eS : (posO d n w.orc δ r0 R0 a fun j => w.cs ((σ2.setSc sZ ((0 : ℚ) : ℝ)).draws + j)) =
-      ((cfgW d n δ r0 R0 a w).μS, (cfgW d n δ r0 R0 a w).AS) := by
-    rw [show (fun j => w.cs ((σ2.setSc sZ ((0 : ℚ) : ℝ)).draws + j)) = w.cs from
-      funext fun j => by rw [dr3, zero_add]]
-    rfl
-  rw [eS] at hPos4
-  have bas4 : BasO n σ4 := bas3.congr (fun j hj => F4.1 j (by suomega)) fun y hy => F4.2.1 y (by suomega)
-  have P4 : ParO σ4 (parO d n δ) := P3.frame F4 (fun y h1 h2 => by suomega) fun j h1 h2 => by suomega
-  -- the coin count
-  refine XVO.seq (hc d L w n δ r0 R0 a ℓa ℓ σ4 hI hL hR bas4 P4 hLp4 (by omega) (by omega))
-    fun σ5 ⟨d5, F5⟩ => ?_
-  have bas5 : BasO n σ5 := bas4.congr (fun j hj => F5.1 j (by suomega)) fun y hy => F5.2.1 y (by suomega)
-  have P5 : ParO σ5 (parO d n δ) := P4.frame F5 (fun y h1 h2 => by suomega) fun j h1 h2 => by suomega
-  have B5 : SlotBnd σ5 4 22 (C0 * (wU d n δ r0 R0 a + 1) ^ k0 + (Cp * (wU d n δ r0 R0 a + 1) ^ kp +
-      Ct * (wU d n δ r0 R0 a + 1) ^ kt)) :=
-    (B3.congr fun y h1 h2 => (F5.2.1 y (by suomega)).trans (F4.2.1 y (by suomega))).mono (by omega)
-  have Pos5 : PosIn σ5 sDS aMuS (C0 * (wU d n δ r0 R0 a + 1) ^ k0 + (Cp * (wU d n δ r0 R0 a + 1) ^ kp +
-      Ct * (wU d n δ r0 R0 a + 1) ^ kt)) ((cfgW d n δ r0 R0 a w).μS, (cfgW d n δ r0 R0 a w).AS) :=
-    (posIn_congr hPos4 (F5.2.1 _ (by suomega)) (fun k => F5.2.2.1 _ k (by suomega))
-      fun k => F5.2.2.1 _ k (by suomega)) |> (posIn_mono · (by omega))
-  have Ctr5 : PtIn σ5 aC (C0 * (wU d n δ r0 R0 a + 1) ^ k0 + (Cp * (wU d n δ r0 R0 a + 1) ^ kp +
-      Ct * (wU d n δ r0 R0 a + 1) ^ kt)) a :=
-    ptIn_mono (ptIn_congr hctr1 fun k => by
-      rw [F5.2.2.1 aC k (by suomega), F4.2.2.1 aC k (by suomega), a3 aC k (by decide)]) (by omega)
-  -- the cross check
-  refine XVO.seq (hx d L w n δ r0 R0 a ℓa ℓ _ _ σ5 hI hL hR bas5 P5 B5 Pos5 Ctr5 (by omega) (by omega))
-    fun σ6 ⟨hfl6, d6, F6⟩ => ?_
-  have bas6 : BasO n σ6 := bas5.congr (fun j hj => F6.1 j (by suomega)) fun y hy => F6.2.1 y (by suomega)
-  have P6 : ParO σ6 (parO d n δ) := P5.frame F6 (fun y h1 h2 => by suomega) fun j h1 h2 => by suomega
-  have B6 : SlotBnd σ6 4 22 (Cp * (wU d n δ r0 R0 a + 1) ^ kp) :=
-    B3.congr fun y h1 h2 => ((F6.2.1 y (by suomega)).trans (F5.2.1 y (by suomega))).trans (F4.2.1 y (by suomega))
-  obtain ⟨zA, hzA, bA⟩ := B6 sA0 (by decide) (by decide)
-  obtain ⟨zB, hzB, bB⟩ := B6 sB0 (by decide) (by decide)
-  have eA : zA = qn (parO d n δ).p (parO d n δ).A0 := int_of_sc hzA P6.par.2.2.2.2.2.2.2.2.2.1
-  have eB : zB = qn (parO d n δ).p (parO d n δ).B0 := int_of_sc hzB P6.par.2.2.2.2.2.2.2.2.2.2
-  subst eA eB
-  -- the epoch start
-  refine XVO.seq (XVO.ofX (XV.epoch (E := Cp * (wU d n δ r0 R0 a + 1) ^ kp) hL (by omega) (by omega) (by omega)
-    bas6.1 bas6.2.1 bas6.2.2.1 hzA hzB bA bB (by omega))) fun σ7 ⟨hF7, hDm7, hA7, hB7, d7, F7⟩ => ?_
-  have P7 : ParO σ7 (parO d n δ) := P6.frame F7 (fun y h1 h2 => by suomega) fun j h1 h2 => by suomega
-  have B7 : SlotBnd σ7 4 22 (Cp * (wU d n δ r0 R0 a + 1) ^ kp) := B6.congr fun y h1 h2 => F7.2.1 y (by suomega)
-  -- the mode
-  obtain ⟨zP, hzP, bP⟩ := B7 s2pF (by decide) (by decide)
-  obtain ⟨zE, hzE, bE⟩ := B7 sEps (by decide) (by decide)
-  have ePF : zP = 2 ^ (parO d n δ).pF := int_of_sc hzP (by rw [P7.consts.2.1]; push_cast; rfl)
-  have eEp : zE = qn (parO d n δ).pF (parO d n δ).eps := int_of_sc hzE P7.par.1
-  subst ePF eEp
-  have hz7 : σ7.sc sZ = 0 := (F7.2.1 sZ (by suomega)).trans bas6.2.2.1
-  have hfl7 : σ7.sc sBadS = ((if crossOK w.orc (cfgS n δ r0 R0 a
-      ((cfgW d n δ r0 R0 a w).μS, (cfgW d n δ r0 R0 a w).AS)) then 0 else 1 : ℤ) : ℝ) :=
-    (F7.2.1 sBadS (by suomega)).trans hfl6
-  have hm7 : σ7.sc sMode = 0 := by
-    rw [F7.2.1 sMode (by suomega), F6.2.1 sMode (by suomega), F5.2.1 sMode (by suomega), F4.2.1 sMode (by suomega),
-      s3 sMode (by decide) (by suomega)]
-    exact c1M
-  have b2 : (2 : ℤ) ^ (Cp * (wU d n δ r0 R0 a + 1) ^ kp + 2) ≤ 2 ^ ℓ := pow_le_pow_right₀ (by norm_num) (by omega)
-  have b1 : (1 : ℤ) < 2 ^ ℓ := one_lt_pow₀ (by norm_num) (by omega)
-  have bsp : (0 : ℤ) < 2 ^ (Cp * (wU d n δ r0 R0 a + 1) ^ kp) := by positivity
-  have e4 : (2 : ℤ) ^ (Cp * (wU d n δ r0 R0 a + 1) ^ kp + 2) = 4 * 2 ^ (Cp * (wU d n δ r0 R0 a + 1) ^ kp) := by
-    ring
-  refine XVO.mono (hm d L _ ℓa ℓ σ7 _ _ _ hL hR hz7 hfl7 hzP hzE hm7
-    (by split_ifs <;> (simp only [abs_zero, abs_one]; linarith))
-    (by linarith) (by rw [abs_mul, abs_two]; linarith) hℓ2) le_rfl fun σ8 ⟨hm8, d8, F8⟩ => ?_
-  -- the cells at the end
-  have nat8 : ∀ j, j < 8 → σ8.nat j = σ6.nat j := fun j hj => by
-    rw [F8.1 j id, F7.1 j (by suomega)]
-  have nat8' : ∀ j, j < 4 → σ8.nat j = σ1.nat j := fun j hj => by
-    rw [nat8 j (by suomega), F6.1 j (by suomega), F5.1 j (by suomega), F4.1 j (by suomega), n3 j hj]
-  have sc84 : ∀ y, y < 30 → y ≠ 29 → y ≠ 2 → y ≠ 23 → y ≠ 1 → σ8.sc y = σ4.sc y :=
-    fun y h1 h2 h3 h4 h5 => by
-      rw [F8.2.1 y (by suomega), F7.2.1 y (by suomega), F6.2.1 y (by suomega), F5.2.1 y (by suomega)]
-  have sc81 : ∀ y, y < 30 → y ≠ 29 → y ≠ 2 → y ≠ 23 → y ≠ 1 → y ≠ 22 → y ≠ 0 → ¬ SPar y →
-      σ8.sc y = σ1.sc y := fun y h1 h2 h3 h4 h5 h6 h7 h8 => by
-    rw [sc84 y h1 h2 h3 h4 h5, F4.2.1 y (by suomega), s3 y h7 h8]
-  have arr84 : ∀ b k, b < 8 → b ≠ aA → b ≠ aB → σ8.arr b k = σ4.arr b k := fun b k h1 h2 h3 => by
-    rw [F8.2.2.1 b k id, F7.2.2.1 b k (fun h => h.1.elim h2 h3), F6.2.2.1 b k (by suomega),
-      F5.2.2.1 b k (by suomega)]
-  have arr71 : ∀ b k, b < 8 → ¬ ATri d b k → σ6.arr b k = σ1.arr b k := fun b k h1 h2 => by
-    rw [F6.2.2.1 b k (by suomega), F5.2.2.1 b k (by suomega), F4.2.2.1 b k h2, a3 b k h1]
-  have arr81 : ∀ b k, b < 8 → b ≠ aA → b ≠ aB → ¬ ATri d b k → σ8.arr b k = σ1.arr b k :=
-    fun b k h1 h2 h3 h4 => by rw [arr84 b k h1 h2 h3, F4.2.2.1 b k h4, a3 b k h1]
-  have hA8 : ∀ b, (b = aA ∨ b = aB) → ∀ k, σ8.arr b k = if ∃ j < d, k = 0 + (d + 1) * j then σ7.arr b k else 0 :=
-    fun b hb k => by
-      rw [F8.2.2.1 b k id]
-      split_ifs with h
-      · rfl
-      · rw [F7.2.2.1 b k (fun h' => h h'.2), arr71 b k (by rcases hb with rfl | rfl <;> decide)
-          (by rcases hb with rfl | rfl <;> suomega)]
-        exact ha1 b (by rcases hb with rfl | rfl <;> decide) (by rcases hb with rfl | rfl <;> decide) k
-  have dr8 : σ8.draws = K0O d n δ r0 R0 := by
-    have := LposO_le_K0O d n δ r0 R0
-    rw [d8, d7, d6, d5, d4, dr3]
-    omega
-  have rd8 : σ8.rounds = 0 := by
-    rw [F8.2.2.2.1, F7.2.2.2.1, F6.2.2.2.1, F5.2.2.2.1, F4.2.2.2.1, Env.setSc_rounds, F2.2.2.2.1]
-    exact hr1
-  refine ⟨bloInv_mk (s := C0 * (wU d n δ r0 R0 a + 1) ^ k0 + (Cp * (wU d n δ r0 R0 a + 1) ^ kp +
-      Ct * (wU d n δ r0 R0 a + 1) ^ kt)) (orc := w.orc) (c := cfgW d n δ r0 R0 a w)
-    ⟨by simp only [nN0]; omega, by simp only [nS0]; omega, by simp only [nA0]; omega⟩ (by omega) (by omega) hnE
-    (parN_half_iff _ _ _) (parN_onG_A0 _ _ _) (parN_onG_B0 _ _ _)
-    ((nat8' rD (by decide)).trans n1D) ((nat8' rM (by decide)).trans n1M) ((nat8' rMk (by decide)).trans n1Mk)
-    ((nat8' rOne (by decide)).trans n1One) (P7.frame F8 (fun y _ _ => by suomega) fun j _ _ => id)
-    ((B7.congr fun y _ _ => F8.2.1 y (by suomega)).mono (by omega))
-    ((F8.2.1 sZ (by suomega)).trans hz7) ((sc81 sN (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by suomega)).trans c1N) ((F8.2.1 sFirst (by suomega)).trans hF7)
-    ((F8.2.1 sDmu (by suomega)).trans hDm7)
-    ((sc81 sK (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by suomega)).trans c1K)
-    ((sc81 sL (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by suomega)).trans c1L)
-    hm8
-    (posIn_mono (posIn_congr hPos4 (sc84 sDS (by decide) (by decide) (by decide) (by decide) (by decide))
-      (fun k => arr84 _ k (by decide) (by decide) (by decide)) fun k => arr84 _ k (by decide) (by decide)
-        (by decide)) (by omega))
-    (fun k hk => (arr81 aMuS k (by decide) (by decide) (by decide) (by suomega)).trans
-      (ha1 aMuS (by decide) (by decide) k))
-    (fun k hk => (arr81 aAS k (by decide) (by decide) (by decide) (by suomega)).trans
-      (ha1 aAS (by decide) (by decide) k))
-    (ptIn_mono (ptIn_congr hctr1 fun k => arr81 aC k (by decide) (by decide) (by decide) (by suomega))
-      (by omega))
-    (fun k hk => (arr81 aC k (by decide) (by decide) (by decide) (by suomega)).trans (ha1C k hk))
-    (fun k => (arr81 aMu k (by decide) (by decide) (by decide) (by suomega)).trans (ha1 aMu (by decide) (by decide) k))
-    (fun k => (arr81 ab k (by decide) (by decide) (by decide) (by suomega)).trans (ha1 ab (by decide) (by decide) k))
-    (fun k => (arr81 aG k (by decide) (by decide) (by decide) (by suomega)).trans (ha1 aG (by decide) (by decide) k))
-    (fun k => by
-      rw [hA8 aA (Or.inl rfl) k]
-      split_ifs with h
-      · obtain ⟨j, hj, rfl⟩ := h; exact hA7 j hj
-      · rfl)
-    (fun k => by
-      rw [hA8 aB (Or.inr rfl) k]
-      split_ifs with h
-      · obtain ⟨j, hj, rfl⟩ := h; exact hB7 j hj
-      · rfl)
-    rd8 dr8, posBnd_of_posInO (posIn_mono hPos4 (by omega))⟩
-
 /-! ## `ProgSetupO` from the sub-block contracts -/
 
 theorem RoomO.mono {L : Layout} {nS nN nA nS' nN' nA' : ℕ} (h : RoomO L nS' nN' nA') (hS : nS ≤ nS')
@@ -681,25 +462,5 @@ theorem ModeSpecO.room (h : ModeSpecO x C nS nN nA) (hS : nS ≤ nS') (hN : nN �
   h d L XO ℓa ℓ σ fl PF ep hL (hR.mono hS hN hA)
 
 end Room
-
-/-- **`ProgSetupO` from the six sub-block contracts**, each for some command, constants and room. -/
-theorem progSetupO_of (h0 : ∃ (xp0 : Layout → XCmdO) (C k nS nN nA : ℕ), P0SpecO xp0 C k nS nN nA)
-    (hp : ∃ (xpar : Layout → XCmdO) (C k nS nN nA : ℕ), ParamSpecO xpar C k nS nN nA)
-    (ht : ∃ (xtri : Layout → XCmdO) (C k nS nN nA : ℕ), TriSpecO xtri C k nS nN nA)
-    (hc : ∃ (xcoins : Layout → XCmdO) (C k nS nN nA : ℕ), CoinsSpecO xcoins C k nS nN nA)
-    (hx : ∃ (xcross : Layout → XCmdO) (C k nS nN nA : ℕ), CrossSpecO xcross C k nS nN nA)
-    (hm : ∃ (xmode : Layout → XCmdO) (C nS nN nA : ℕ), ModeSpecO xmode C nS nN nA) : ProgSetupO := by
-  obtain ⟨x0, C0, k0, s0, n0, a0, h0⟩ := h0
-  obtain ⟨xp, Cp, kp, sp, np, ap, hp⟩ := hp
-  obtain ⟨xt, Ct, kt, st, nt, at', ht⟩ := ht
-  obtain ⟨xc, Cc, kc, sc, nc, ac, hc⟩ := hc
-  obtain ⟨xx, Cx, kx, sx, nx, ax, hx⟩ := hx
-  obtain ⟨xm, Cm, sm, nm, am, hm⟩ := hm
-  refine ⟨_, _, _, s0 + sp + st + sc + sx + sm + 172, n0 + np + nt + nc + nx + nm + 48,
-    a0 + ap + at' + ac + ax + am + 16, setupSpecO_of (xp0 := x0) (xpar := xp) (xtri := xt) (xcoins := xc)
-      (xcross := xx) (xmode := xm) (h0.room (by omega) (by omega) (by omega)) (hp.room (by omega) (by omega)
-      (by omega)) (ht.room (by omega) (by omega) (by omega)) (hc.room (by omega) (by omega) (by omega))
-      (hx.room (by omega) (by omega) (by omega)) (hm.room (by omega) (by omega) (by omega)) (by omega) (by omega)
-      (by omega)⟩
 
 end AdversarialBco.Unified.ProgO

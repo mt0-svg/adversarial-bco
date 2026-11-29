@@ -10,7 +10,7 @@ public import AdversarialBco.Bit.Transfer.XFrameW
 @[expose] public section
 
 /-!
-# The frame centre on the machine: `FrameRule`
+# The frame centre on the machine: `xframe`
 
 `xframe L B` computes `frameQ d n m A b`: the start constants (`0`, `1` in the slots `o + 15`, `o + 16`, `1` in the
 register `rE + 5`), then the read-off F2 for `d = 1` (`XV.frame1`) or ELL-F for `d ≥ 2` (`XV.frameBr`). The block uses
@@ -103,24 +103,5 @@ theorem frame1U_le_W (d m M : ℕ) : frame1U d m ≤ 96 * (d + m + Nat.size M + 
   calc m * (18 * d + 45) + 33 ≤ W * (18 * W + 45) + 33 := by nlinarith
     _ = 18 * W ^ 2 + 45 * W + 33 := by ring
     _ ≤ 96 * W ^ 2 := by nlinarith
-
-/-- **Interface II, the frame centre** (`FrameRule`): `xframe`, within `10^8 W^11` units, with 135 slots,
-51 registers and 8 arrays above the bases of its block. -/
-theorem frameRule : FrameRule := by
-  refine ⟨xframe, 10 ^ 8, 11, 135, 51, 8, ?_⟩
-  intro d L w n m A b ℓa ℓ B σ hd hL hB e_d e_m hℓ hℓa
-  have hW1 : 1 ≤ d + m + (frMhat A b).size + 1 := by omega
-  have h9 : (d + m + (frMhat A b).size + 1) ^ 9 ≤ (d + m + (frMhat A b).size + 1) ^ 11 :=
-    Nat.pow_le_pow_right hW1 (by norm_num)
-  have h2 : (d + m + (frMhat A b).size + 1) ^ 2 ≤ (d + m + (frMhat A b).size + 1) ^ 11 :=
-    Nat.pow_le_pow_right hW1 (by norm_num)
-  have h0 : 1 ≤ (d + m + (frMhat A b).size + 1) ^ 11 := Nat.one_le_pow _ _ hW1
-  have hE := frEx_lt_C d m (frMhat A b)
-  have hR := frRegB_le_W d m (frMhat A b)
-  have hU := frBrU_le_W d m (frMhat A b) hd
-  have h1U := frame1U_le_W d m (frMhat A b)
-  have hb := frame1_hb d m (frMhat A b)
-  exact XV.mono (XV.frame hL (s := 10 ^ 8 * (d + m + (frMhat A b).size + 1) ^ 11) hd hB e_d e_m (by omega)
-    (by omega) (by omega) (hb.trans_le (pow_le_pow_right₀ (by norm_num) hℓ)) hb) (by omega) (fun _ h => h)
 
 end AdversarialBco.Bit.Transfer

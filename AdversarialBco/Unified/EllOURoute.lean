@@ -14,7 +14,7 @@ public import AdversarialBco.Unified.EllOUBis
 /-!
 # The route of ELL-O with the blocks uniform in `d`
 
-`XVO.ellOMain` (EllORoute.lean) on `XVO.ellBrOD` and `XVO.bisBrOD`.
+`XVO.ellOMainD`: the rule of the route of ELL-O (`xellOMain`) on `XVO.ellBrOD` and `XVO.bisBrOD`.
 -/
 
 namespace AdversarialBco.Uni.EllO

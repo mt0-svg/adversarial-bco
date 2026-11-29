@@ -67,8 +67,4 @@ structure Df2ParFix (p : Df2OPar) : Prop where
   Le : p.Le = df2C0 * Real.log (1 / p.δe)
   sig2 : p.sig2 = 1 / (8 * p.Le)
 
-/-- The table of Theorem U has the closed forms. -/
-theorem df2ParFix_oPar (d n : ℕ) (δ : ℝ) : Df2ParFix (df2oPar d n δ) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-
 end AdversarialBco.Poly

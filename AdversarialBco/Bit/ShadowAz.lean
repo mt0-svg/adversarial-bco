@@ -29,7 +29,7 @@ open MeasureTheory ProbabilityTheory Matrix
 namespace AdversarialBco.Bit.Cpl
 
 open AdversarialBco.RealRAM AdversarialBco.Poly AdversarialBco.Poly.Layer2
-open AdversarialBco.Poly.Conj1 (fL lamAt measurable_fL)
+open AdversarialBco.Poly.Conj1 (fL measurable_fL)
 
 variable {d : ℕ}
 

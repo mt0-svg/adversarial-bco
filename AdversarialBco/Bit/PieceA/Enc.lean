@@ -21,9 +21,8 @@ The leaves of PARAM against the reals: `lnQ` encloses `ln N` within `lnErr` (twi
 
 namespace AdversarialBco.Bit.PieceA
 
-open AdversarialBco.Bit.BLP (po par lnQ lnErr sqrtDn sqrtUp rnd up dn)
+open AdversarialBco.Bit.BLP (lnQ lnErr sqrtDn sqrtUp rnd up dn)
 
-open AdversarialBco.Bit.Asm (RunCase)
 
 /-! ## The leaves -/
 

@@ -12,28 +12,13 @@ public import AdversarialBco.Bit.Transfer.XEllRow
 @[expose] public section
 
 /-!
-# Interface II: BL's routines on the machine, as `Prop`s (frozen)
+# Interface II: the blocks, the inputs and the outputs of BL's routines on the machine
 
-Each rule says that one fixed command, the same for every dimension `d` (the program of the frozen statement is chosen
-before `d`), computes on the machine the pure function of Interface I (Bit/RoutQ.lean) that BL's program calls:
-
-* `EllRule`: the projection routine `ellRI` (ELL-R for `d ≥ 2`, BIS-R for `d = 1`) on the integer problem `EllI d`,
-  with the rows supplied on demand by a command of the caller (`RowProv`): an environment holds `d² + d` cells per array
-  and a fixed number of arrays, so nothing of size `m` is stored.
-* `FrameRule`: the frame centre `frameQ`, from the input rows (the input cells of `ctxOf`).
-* `TriRule`: the position `posQ` (TRI-OGD staged), from the input rows, the frame centre and the coins.
-
-**Work terms.** Each rule is `∃` a command, a constant `C`, an exponent `k` and the numbers of slots, registers and
-arrays the command uses above the bases of its block. For a work parameter `W` (below), the command runs within
-`C * W ^ k` units of the extended language, with every value below `2^ℓ` as soon as `C * W ^ k ≤ ℓ` and every register
-below `2^ℓa` as soon as `C * W ^ k < 2 ^ ℓa`. A unit costs at most
-`xstepCost ℓa ℓ = 40 + 12 ℓa + 4 ℓ + (ℓa + ℓ + 1)²` bit operations (`xtransfer`), so the machine-side totals of
-`hBc` and `hBs` (`prog_ok_frozenR`) are sums of these terms:
-
-* `EllRule`: `W = d + m + ellSz I + Kr + 1` for the units (`Kr` the units of one row call), `W = d + m + ellSz I + 1`
-  for the magnitudes and the registers; `ellSz I` is the bit length of the largest integer of the problem.
-* `FrameRule`: `W = d + m + size M̂ + 1`, `M̂ = frMhat A b`.
-* `TriRule`: `W = d + m + size n + size M̂ + s + 1`, `s` the bit length of the frame centre it is given.
+The data that the machine rules of BL's routines read and write around the pure functions of Interface I
+(Bit/RoutQ.lean): the integer problem of the projection routine and its bit length (`ellMx`, `ellSz`), the block of
+the projection routine (`EllBlk`, `EllBlk.OK`, `EllBlk.Avoid`), its inputs (`EllIn`), the rows supplied on demand by a
+command of the caller (`RowProv`, `CtxOK`; an environment holds `d² + d` cells per array and a fixed number of arrays,
+so nothing of size `m` is stored), its output (`EllOut`), and a point and a position in the cells (`PtIn`, `PosIn`).
 
 **Blocks.** A routine writes the slots from `o`, the registers from `rE` and the arrays from `aW` (its block), and
 reads its inputs below these bases. Its outputs are at fixed places of its block. A register holds only numbers
@@ -159,19 +144,5 @@ def PosIn {d : ℕ} (σ : Env d) (o a s : ℕ) (S : PosQ d) : Prop :=
   ∃ D : ℤ, 0 < D ∧ D < 2 ^ s ∧ σ.sc o = D ∧
     (∀ j : Fin d, ∃ x : ℤ, |x| < 2 ^ s ∧ σ.arr a j = x ∧ (x : ℚ) / D = S.1 j) ∧
     ∀ i j : Fin d, ∃ x : ℤ, |x| < 2 ^ s ∧ σ.arr (a + 1) (d * i + j) = x ∧ (x : ℚ) / D = S.2 i j
-
-/-- **Interface II, the frame centre.** One command `xframe L B` computes `frameQ d n m A b` from the input rows (the
-input cells of `ctxOf`), into the array `aW` in the form of the play leaf, its integers below `2^(C W^k)`. Work term:
-`W = d + m + size M̂ + 1`, `M̂ = frMhat A b`; within `C * W ^ k` units, under `C * W ^ k ≤ ℓ` and `C * W ^ k < 2 ^ ℓa`.
-It reads no coin and changes only its block. -/
-def FrameRule : Prop :=
-  ∃ (xframe : Layout → PrBlk → XCmd) (C k nS nN nA : ℕ),
-    ∀ (d : ℕ) (L : Layout) (w : BitRAM.World d) (n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
-      (ℓa ℓ : ℕ) (B : PrBlk) (σ : Env d),
-      1 ≤ d → LayOK L d ℓa → B.OK L nS nN nA → σ.nat B.rd = d → σ.nat B.rm = m →
-      C * (d + m + (frMhat A b).size + 1) ^ k ≤ ℓ → C * (d + m + (frMhat A b).size + 1) ^ k < 2 ^ ℓa →
-      XRunsB L (ctxOf w n m A b) ℓa ℓ (xframe L B) σ (C * (d + m + (frMhat A b).size + 1) ^ k) (fun σ' =>
-        PtIn σ' B.aW (C * (d + m + (frMhat A b).size + 1) ^ k) (frameQ d n m A b) ∧ σ'.draws = σ.draws ∧
-        FrameA (fun y => B.o ≤ y) (fun j => B.rE ≤ j) (fun b _ => B.aW ≤ b) σ σ')
 
 end AdversarialBco.Bit.Transfer

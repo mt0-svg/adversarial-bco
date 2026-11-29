@@ -92,7 +92,7 @@ theorem regMax_sound {X : XCtx d} {ℓa ℓ : ℕ} {c : XCmd} {s s' : RealRAM.St
 
 /-! ## The frame centre as a `FrameSpec` -/
 
-/-- `frameRule` for the command `xframe` itself. -/
+/-- The body of the machine rule of FRAME (`BLM.FrameSpec`) for the command `xframe` itself. -/
 theorem frameSpec_xframe : BLM.FrameSpec xframe (10 ^ 8) 11 135 51 8 := by
   intro d L w n m A b ℓa ℓ B σ hd hL hB e_d e_m hℓ hℓa
   have hW1 : 1 ≤ d + m + (frMhat A b).size + 1 := by omega

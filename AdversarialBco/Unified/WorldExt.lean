@@ -15,7 +15,7 @@ public import AdversarialBco.StatementUnified
 # The extension of an environment of `TheoremUnified`
 
 A noisy adversary `(Ω, μ, coin, loss, noise)` of `TheoremUnified` with the windows `winL`, `winN` of the schedule with
-`P0` prologue blocks of `2 B` coins (`SchedOK`) extends to an abstract coupled world on `Ω × (ℕ → ℝ)` under
+`P0` prologue blocks of `2 B` coins extends to an abstract coupled world on `Ω × (ℕ → ℝ)` under
 `μ ⊗ gaussStream`: the stream is `gmap` (WorldGMap.lean) at the coins of `ω` and the fresh terms, the noise is the
 environment's below the horizon and `0` past it, and the filtration before round `t` is the environment's history
 before round `t` (the losses of the rounds `≤ t`, the noises of the rounds `< t`, the coins before round `t`,
@@ -27,7 +27,6 @@ truncated at the horizon) joined with the fresh terms of `idxC d t`.
   (`indep_prod`, `condExp_fst_eq_zero`, `condExp_fst_le` of WorldGen.lean);
 * `extOK`, `ExtOK`: what the assembly reads of the extension: the law clauses, the measure, the digits of the stream
   are the coins, the noise, and the adaptedness of the losses and the coins;
-* `exists_extOK`: the same from `SchedOK` and a noisy adversary with the windows `D`, `D'`;
 * `lossProcE`: the losses of the environment as a loss process of the extension;
 * `prob_ext`, `shadow_env`: the transfer of the regret event of the environment to the extension, and the glue that
   moves the bound of `ShadowPropW` back to `μ`.
@@ -716,13 +715,6 @@ theorem extOK (P0 B : ℕ) (hB : 0 < B)
   coin_adapt := extW_coin_adapt P0 B h
   coin_play := extW_coin_play P0 B h hB
 
-/-- The same from the schedule of the route (`SchedOK`): every noisy adversary with its windows has an extension. -/
-theorem exists_extOK {K0 B : ℕ} {D D' : ℕ → ℕ} (hS : SchedOK d K0 B D D')
-    (h : Unified.NoisyAdv K n D D' μ coin loss noise) :
-    ∃ P0, K0 = 2 * B * P0 ∧ ∃ W : CWorld d (Ω × (ℕ → ℝ)), ExtOK μ K n P0 B coin loss noise W := by
-  obtain ⟨hB, ⟨P0, rfl⟩, rfl, rfl⟩ := hS
-  exact ⟨P0, rfl, extW P0 B h, extOK P0 B hB h⟩
-
 /-- The admissible losses on `K`, with the σ-algebra of their values at the points of `K`. -/
 def AdmL (K : Set (E d)) : Type := {f : E d → ℝ // AdmLoss K f}
 
@@ -761,34 +753,6 @@ noncomputable def regEnv (P : List BitRAMO.InstrO) (K : Set (E d)) (n : ℕ) (s0
     (orc : (Fin d → ℚ) → ℕ → Bool) (coin : Ω → ℕ → Bool) (loss : ℕ → Ω → E d → ℝ) (noise : ℕ → Ω → ℝ)
     (ω : Ω) : ℝ :=
   Unified.regretU P K n s0 (Unified.envWorld orc coin loss noise ω)
-
-/-- The glue of the assembly: a run record on a world that meets `ExtOK`, whose losses are the environment's and whose
-plays are those of the program on the environment, moves SHADOW's bound to the environment's probability space. -/
-theorem shadow_env (hS : ShadowPropW) {δ : ℝ} {P0 B : ℕ} {W : CWorld d (Ω × (ℕ → ℝ))}
-    (hE : ExtOK μ K n P0 B coin loss noise W) (R : RunW d n K W) (P : List BitRAMO.InstrO) (s0 : BitRAM.State d)
-    (orc : (Fin d → ℚ) → ℕ → Bool) (hloss : ∀ p, ∀ t < n, R.loss p t = loss t p.1)
-    (hplay : ∀ p, ∀ t < n, R.play t p = BitRAMO.playedO P (Unified.envWorld orc coin loss noise p.1) s0 t)
-    (δpos δbits κ0 κ1 : ℝ) (hreg : Regime d n δ) (hKc : IsClosed K) (hKv : Convex ℝ K) (hpos : PosHypW R δ δpos)
-    (hC : CoupLaw R.Coup) (hTV : CoupTV R.Coup) (hM : BLMeasW R) (hb : BitsHypW R δbits)
-    (hEng : EngineHypW R δ κ0 κ1) (h0 : 0 ≤ δpos) (h1 : 0 ≤ δbits) (h2 : 0 ≤ κ0) (h3 : 0 ≤ κ1) :
-    μ {ω | bReg d n δ + 1 < regEnv P K n s0 orc coin loss noise ω} ≤
-      ENNReal.ofReal (δpos + deltaRef d n δ + δbits + n * (κ0 + κ1)) := by
-  have hS' := hS d n δ K (Ω × (ℕ → ℝ)) W R δpos δbits κ0 κ1 hreg hKc hKv hE.law hpos hC hTV hM hb hEng h0 h1 h2 h3
-  rw [hE.meas_eq] at hS'
-  rw [← prob_ext μ {ω | bReg d n δ + 1 < regEnv P K n s0 orc coin loss noise ω}]
-  refine le_trans (le_of_eq ?_) hS'
-  congr 1
-  ext p
-  simp only [Set.mem_ofPred_eq, regEnv, Unified.regretU, regretPts]
-  have hsum : ∑ t ∈ Finset.range n, (Unified.envWorld orc coin loss noise p.1).f t
-      (BitRAMO.playedO P (Unified.envWorld orc coin loss noise p.1) s0 t) =
-      ∑ t ∈ Finset.range n, R.loss p t (R.play t p) :=
-    Finset.sum_congr rfl fun t ht => by
-      rw [hloss p t (Finset.mem_range.mp ht), hplay p t (Finset.mem_range.mp ht)]; rfl
-  have hinf : (fun y => ∑ t ∈ Finset.range n, (Unified.envWorld orc coin loss noise p.1).f t y) =
-      fun y => ∑ t ∈ Finset.range n, R.loss p t y :=
-    funext fun y => Finset.sum_congr rfl fun t ht => by rw [hloss p t (Finset.mem_range.mp ht)]; rfl
-  rw [hsum, hinf]
 
 end Assembly
 

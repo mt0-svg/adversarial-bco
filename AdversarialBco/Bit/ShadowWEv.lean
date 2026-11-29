@@ -6,9 +6,20 @@ Authors: mt0-svg
 module
 
 public import AdversarialBco.Bit.ShadowAz
-public import AdversarialBco.Bit.ShadowWDet
+public import AdversarialBco.Bit.ShadowIface
+public import AdversarialBco.Poly.Df2WorldDetProof
+public import AdversarialBco.Poly.Df2EvAdMeas
+public import AdversarialBco.Poly.Df2EvGProof
+public import AdversarialBco.Poly.Df2EvYProof
+public import AdversarialBco.Poly.Df2SIFactsProof
+public import AdversarialBco.Poly.Df2EvSILQ
+public import AdversarialBco.Poly.Df2EvSISDF
+public import AdversarialBco.Poly.Df2EvSIDQ
+public import AdversarialBco.Poly.Poly32OTop
 public import AdversarialBco.Bit.ShadowStep2
-public import AdversarialBco.Poly.Df2EvAdV
+public import AdversarialBco.Poly.Df2SetEAdV
+public import AdversarialBco.Poly.Df2EvVSum
+public import AdversarialBco.Poly.Df2EvSIRound
 
 @[expose] public section
 
@@ -26,7 +37,6 @@ open scoped Matrix
 namespace AdversarialBco.Bit.Cpl
 
 open AdversarialBco.RealRAM AdversarialBco.Poly AdversarialBco.Poly.Layer2
-open AdversarialBco.Poly.Conj1 (lamAt ext_kTh_measAd)
 
 variable {d : ℕ}
 
@@ -37,30 +47,5 @@ theorem keps_kTh_graph {n : ℕ} {δ : ℝ} {K : Set (E d)} (hKc : IsClosed K) (
     measurable_fst.prodMk ((PiLp.continuous_toLp 2 _).measurable.comp
       (measurable_const_smul ((1 - ε)⁻¹) |>.comp measurable_snd))
   exact (mem_kTh_meas (n := n) (δ := δ) hKc hKconv PgMeas.pgGoodMeas).preimage hm
-
-/-- (L1) with the checked advice for the instance of P°'s epoch at the start round `a`: the gauge and the extensions
-measurable, the round map after the observation jointly in the advice. -/
-theorem epochMeasV_inst {n : ℕ} {δ : ℝ} {K : Set (E d)} (hKc : IsClosed K) (hKconv : Convex ℝ K)
-    (hR : 1 ≤ (df2oPar d n δ).R) (hmw : 1 / (df2oPar d n δ).R ≤ df2Mw d) (heps0 : 0 < (df2oPar d n δ).eps)
-    (heps1 : (df2oPar d n δ).eps < 1) {Λ : Type} [MeasurableSpace Λ] {L : ℕ → Λ → E d → ℝ}
-    (hadm : ∀ t < n, ∀ l, AdmLoss K (L t l)) (hm : ∀ t < n, ∀ y ∈ interior K, Measurable fun l => L t l y)
-    (a : ℕ) :
-    Df2EpochMeasV (df2oPar d n δ) n (n - a) (fun x : PgSp d × Λ => kTh n δ K x.1)
-      (fun s x => gTh n δ K (fun t => L t x.2) a s x.1) (apAdv (d := d)) := by
-  refine ⟨?_, fun s hs => ?_, ?_⟩
-  · have h := gauge_kTh_meas (n := n) (δ := δ) hKc hKconv PgMeas.pgGoodMeas hR hmw
-    have h2 := h.comp ((measurable_fst.comp measurable_fst).prodMk measurable_snd :
-      Measurable fun x : (PgSp d × Λ) × E d => (x.1.1, x.2))
-    rw [Function.comp_def] at h2
-    exact h2
-  · exact ext_kTh_measAd hKc hKconv PgMeas.pgGoodMeas hR hmw heps0 heps1 (fun l => (hadm (a + s) (by omega) l).1)
-      (hm (a + s) (by omega))
-  · have h := nextAdv_measurable (df2oPar d n δ) n (fun q => df2KepsOf (kTh n δ K q) (df2oPar d n δ).eps)
-      (keps_kTh_graph hKc hKconv _)
-    have h2 := h.comp (((measurable_fst.comp (measurable_fst.comp measurable_fst)).prodMk
-      (measurable_snd.comp measurable_fst)).prodMk measurable_snd :
-      Measurable fun x : ((PgSp d × Λ) × Adv d) × Df2St d × (Fin d → ℝ) × ℝ => ((x.1.1.1, x.1.2), x.2))
-    rw [Function.comp_def] at h2
-    exact h2
 
 end AdversarialBco.Bit.Cpl

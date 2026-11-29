@@ -23,7 +23,7 @@ the block's coins and the uniform `phiI (v i_a)`, `i_a` the first index of the p
 * `beta_gmap`: the digits of the stream are the coins, for every coin read before round `n`, everywhere;
 * `measurable_gmap`, `gmap_law`: under `coinStream ⊗ gaussStream` the stream is a Gaussian stream;
 * `gmap_pair`, `gmap_v`: the terms of the stream as functions of the coins and the fresh terms;
-* `winL`, `winN`, `SchedOK`: the windows of the program of the route and the schedule the extension covers.
+* `winL`, `winN`: the windows of the program of the route.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -41,11 +41,6 @@ def winL (d K0 B t : ℕ) : ℕ := blkStart d K0 B t 0
 
 /-- The noise window of round `t`: the coins read before the dither block of round `t` (the route's `κ_t`). -/
 def winN (d K0 B t : ℕ) : ℕ := blkStart d K0 B t (nBlk d - 1)
-
-/-- The schedule that the extension covers, for the program lane: blocks of `2 B > 0` coins, a prologue of whole
-blocks, the loss window `winL` and the noise window `winN`. -/
-def SchedOK (d K0 B : ℕ) (D D' : ℕ → ℕ) : Prop :=
-  0 < B ∧ 2 * B ∣ K0 ∧ D = winL d K0 B ∧ D' = winN d K0 B
 
 /-! ## Coined blocks and their coins -/
 

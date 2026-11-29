@@ -8,7 +8,7 @@ module
 public import AdversarialBco.Poly.Df2SIFactsCore
 public import AdversarialBco.Poly.Df2SIFactsExt
 public import AdversarialBco.Poly.Df2SIFactsBridge
-public import AdversarialBco.Poly.Df2ParBounds
+public import AdversarialBco.Poly.Df2Run
 public import AdversarialBco.Poly.Df2SIAt
 
 @[expose] public section
@@ -48,34 +48,6 @@ structure ParOK (p : Df2OPar) (d n : ℕ) : Prop where
   epsn : 1 / p.eps ≤ n
   R : p.R = 134 * d * Real.sqrt (Real.log (2 * d + 2))
   log2d : Real.log (2 * d + 2) ≤ p.Le / 36
-
-theorem parOK {n : ℕ} {δ : ℝ} (hd : 1 ≤ d) (hn : 1 ≤ n) (hδ : 0 < δ) (hδ1 : δ < 1) : ParOK (df2oPar d n δ) d n := by
-  obtain ⟨hde0, hde1, -⟩ := df2oPar_δe_bounds d n hd hn δ hδ hδ1
-  obtain ⟨hδ10, -, -⟩ := df2oPar_δ1_bounds d n hd hn δ hδ
-  have he : (df2oPar d n δ).δe = 4 * (df2oPar d n δ).δ1 / (5 * n) := rfl
-  have hδ1le : (df2oPar d n δ).δ1 ≤ Real.exp (-14) / ((d : ℝ) * n) ^ 3 := min_le_right _ _
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  obtain ⟨a1, a2, a3⟩ := de_arith d n _ hd1 hn1 hδ10 hδ1le
-  rw [← he] at a1 a2 a3
-  have hLede : (df2oPar d n δ).Le = 36 * Real.log (1 / (df2oPar d n δ).δe) := by
-    show df2C0 * _ = _
-    rw [df2C0]
-    rfl
-  have heps := df2oPar_eps_ge d n hd hn δ hδ
-  have hsn : 0 < Real.sqrt n := Real.sqrt_pos.mpr (by linarith)
-  have heps0 : 0 < (df2oPar d n δ).eps := lt_of_lt_of_le (by positivity) heps
-  refine ⟨hde0, hde1, a3, a2, df2oPar_Le_ge d n hd hn δ hδ, hLede, ?_, rfl, heps0, ?_, rfl, ?_⟩
-  · show 1 / (df2oClam * d * _ ^ 2) = _
-    rw [df2oClam]
-    rfl
-  · calc 1 / (df2oPar d n δ).eps ≤ 1 / (1 / Real.sqrt n) := one_div_le_one_div_of_le (by positivity) heps
-      _ = Real.sqrt n := one_div_one_div _
-      _ ≤ n := Real.sqrt_le_self_iff.mpr (Or.inr hn1)
-  · rw [hLede, mul_div_cancel_left₀ _ (by norm_num : (36 : ℝ) ≠ 0)]
-    refine Real.log_le_log (by positivity) ?_
-    rw [le_div_iff₀ hde0]
-    exact a1
 
 /-! ## X1 -/
 
@@ -426,9 +398,5 @@ theorem df2SIAt_holds (p : Df2OPar) {n : ℕ} (Kt : Set (EuclideanSpace ℝ (Fin
   refine ⟨x1_holds _ Kt g hpar.eps0 heps hbody.1 hbody.2.1 hbody.2.2.1 hadm.1 hadm.2, fun mu A hst => ?_⟩
   have h : Ctx p d n Kt g mu A := ⟨hd, hn, hpar, heps, hbody, hadm, hst⟩
   exact ⟨h.x7, h.x2, h.x3, h.x6, h.x8, h.x4, h.x5⟩
-
-/-- `Df2SIFacts`, the analytic facts of SI at the parameters of the learner: `df2SIAt_holds` at `df2oPar d n δ`. -/
-theorem df2SIFacts_holds : Df2SIFacts := fun d n δ Kt g hd hn hδ hδ1 heps hbody hadm =>
-  df2SIAt_holds (df2oPar d n δ) Kt g hd hn (parOK hd hn hδ hδ1) heps hbody hadm
 
 end AdversarialBco.Poly.SIF

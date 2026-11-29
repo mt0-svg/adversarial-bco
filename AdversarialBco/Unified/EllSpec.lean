@@ -44,7 +44,7 @@ the ball test, at the scale of its denominator); `EllOAcc` (statement (b), (HQ-O
 test certifying `QK` about `c` with a band at most `2^{-eK}`, `P ≻ 0`, `H ⪰ 0`, the point returned is within `e` of
 the minimum of `G` on `QK ∩ region`).
 
-**The block** (`EllOBlockOK`, `EllORule`): the code computes `ellOI I (T k)`, `k = eK + κ`, for every test block `TB`
+**The block** (`EllOBlockOKU`): the code computes `ellOI I (T k)`, `k = eK + κ`, for every test block `TB`
 that answers `T k` when the precision register holds `k`; work term `W = d + ellOSz I + κ + 1`, units
 `C (W + Kt)^k₀`.
 -/
@@ -304,38 +304,5 @@ def EllOOut (B : EllOBlk) (r : Option (Fin d → ℤ)) (s : ℕ) (σ : Env d) : 
 `o + 2`. -/
 def TDatK (B : EllOBlk) (TDat : Env d → Prop) (k : ℕ) (σ : Env d) : Prop :=
   TDat σ ∧ σ.nat (B.rE + 1) = k ∧ σ.sc (B.o + 2) = 2 ^ k
-
-/-- **The contract of the ELL-O block** `ellc` (a code for every test block): for every call `I` (with `Dc > 0`; the
-early exits of `ellOI` are part of the code), every offset `κ` and every test block `TB` that answers `T k` at
-the point of the array `aW + 1` into the register `rE`, for points below `2^bt`, when the caller's data `TDat` holds
-and the precision `k = eK + κ` is in its cells (`TDatK`), whose own cells avoid the block (`TestAvoid`) and whose data
-survives the writes of the block and of the test (`Stable`): the code writes `ellOI I (T k)` and the exponent
-`ellExpO I` (`EllOOut`) within `C (W + Kt)^k₀` units, `W = d + ellOSz I + κ + 1`, when `C W^k₀ ≤ bt`, `bt + 4 ≤ ℓ`
-and `C W^k₀ < 2^ℓa`; it keeps the draws and writes only its own cells and the test's. -/
-def EllOBlockOK (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (B : EllOBlk) (nS nN nA C k₀ : ℕ)
-    (ellc : XCmdO → XCmdO) : Prop :=
-  ∀ (I : EllOI d) (κ : ℕ) (TB : XCmdO) (TDat : Env d → Prop) (T : ℕ → (Fin d → ℚ) → Bool) (Kt bt : ℕ)
-    (St Nt : ℕ → Prop) (Art : ℕ → ℕ → Prop) (σ : Env d),
-    LayOK L d ℓa → B.OK L nS nN nA → 1 ≤ d → 0 < I.Dc →
-    TestOK L XO ℓa ℓ TB (TDatK B TDat (I.eK + κ)) (B.aW + 1) B.rE bt (T (I.eK + κ)) Kt St Nt Art →
-    B.TestAvoid St Nt Art →
-    Stable TDat (fun y => B.ownS y ∨ St y) (fun j => B.ownN j ∨ Nt j) (fun b k => B.ownA b k ∨ Art b k) →
-    TDat σ → EllOIn B I κ σ →
-    C * (d + ellOSz I + κ + 1) ^ k₀ ≤ bt → bt + 4 ≤ ℓ → C * (d + ellOSz I + κ + 1) ^ k₀ < 2 ^ ℓa →
-    XRunsBO L XO ℓa ℓ (ellc TB) σ (C * (d + ellOSz I + κ + Kt + 1) ^ k₀) (fun σ' =>
-      EllOOut B (ellOI I (T (I.eK + κ))) (ellExpO I) σ' ∧ σ'.draws = σ.draws ∧
-        FrameA (fun y => B.ownS y ∨ St y) (fun j => B.ownN j ∨ Nt j) (fun b k => B.ownA b k ∨ Art b k)
-          σ σ')
-
-/-- **Statement (c), the rule of ELL-O on the oracle machine.** One code builder `xellO L B sepc gc` (`sepc` a SEP
-block, `gc` a gauge block, at the layouts `sepLayO B`, `gaugeLayO B` inside the block) and constants `C`, `k₀`, `nS`,
-`nN`, `nA` such that for every dimension, layout, context and block, every SEP block and every gauge block meeting
-their contracts (SepSpec.lean) give an ELL-O block meeting `EllOBlockOK`. -/
-def EllORule : Prop :=
-  ∃ (xellO : Layout → EllOBlk → (XCmdO → XCmdO) → (XCmdO → XCmdO) → XCmdO → XCmdO)
-    (sepLayO : EllOBlk → SepLay) (gaugeLayO : EllOBlk → GaugeLay) (C k₀ nS nN nA : ℕ),
-    ∀ (d : ℕ) (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (B : EllOBlk) (sepc gc : XCmdO → XCmdO),
-      SepBlockOK L XO ℓa ℓ (sepLayO B) sepc → GaugeBlockOK L XO ℓa ℓ (gaugeLayO B) gc →
-      EllOBlockOK L XO ℓa ℓ B nS nN nA C k₀ (xellO L B sepc gc)
 
 end AdversarialBco.Uni

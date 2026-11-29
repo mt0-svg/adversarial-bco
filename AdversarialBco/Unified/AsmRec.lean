@@ -16,15 +16,15 @@ public import AdversarialBco.Bit.BLRun
 
 The record `recO` (`RunW` of Unified/WorldCore.lean) of BL-O (Unified/BLOSpec.lean) on the coupled world `extO` of an
 environment of `TheoremUnified` with BL-O's windows `DO`, `DO'`: the extension `extW` of Unified/WorldExt.lean with
-`P0O` prologue blocks of `2 B` coins, `B` the block length of `parO`. It is Bit/BLRun.lean's `blRun` with BL's pure
-function replaced by BL-O's and the world `WΩ` by the extension:
+`P0O` prologue blocks of `2 B` coins, `B` the block length of `parO`. It is BL's run record with BL's pure function
+replaced by BL-O's and the world `WΩ` by the extension:
 
 * the losses: the environment's (`lossProcE`);
 * the position: BL-O's on the environment's coins (`recPos`), the plays: BL-O's on the environment's world (`recPlay`);
 * the shift `shO` (the paper's coupling with the reference): `r = pt'/pt°` and
   `m = (r - 1) ε_t + (pt' f(x') - pt° f°(x°) + 4 (pt' - 1)/ε' - 4 (pt° - 1)/ε)/pt°`, with BL-O's gauge play `ptO` in
   place of BL's and the noise `ε_t` of the world; `(0, 1)` unless both learners are in mode `run` and `t < n`;
-* the advice `advO` (Lemmas SEL and VAL): `advQ` of Bit/BLRun.lean with BL-O's test (`testO`, the lines R5 to R12
+* the advice `advO` (Lemmas SEL and VAL): BL's advice with BL-O's test (`testO`, the lines R5 to R12
   of `stepO`, the calls by `apO`) and BL-O's step;
 * the soundness event `bits = E_bits ∩ NoClip`: BL-O's draws of the rounds `t < n` within `e_ξ`, `e_ζ` of the world's
   draw and half its dither coordinate (`EbitsO`, BL's E1 at the block length of `parO`), and the noises of the rounds
@@ -114,7 +114,7 @@ noncomputable def lossO (n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ)
 
 /-! ## The shift and the advice -/
 
-/-- The shift `(m_t, r_t)` of round `t` at P°'s mode `mo` before round `t` (the coupling; Bit/BLRun.lean `shW`
+/-- The shift `(m_t, r_t)` of round `t` at P°'s mode `mo` before round `t` (the coupling of BL's run
 with BL-O's gauge play): `r = pt'/pt°`, `m = (r - 1) ε_t + (pt' f(x') - pt° f°(x°) + 4 (pt' - 1)/ε' -
 4 (pt° - 1)/ε)/pt°`; `(0, 1)` unless both learners are in mode `run` and `t < n` (past the horizon the record reads
 nothing of the environment, whose losses are measurable below it only). -/
@@ -177,7 +177,7 @@ def testO (orc : (Fin d → ℚ) → ℕ → Bool) (c : CfgO d) (st : St d) (ξ 
   | some p' =>
     some (p', decide (P.eta * (l' - G' ⬝ᵥ p') - 2 * (p' ⬝ᵥ (Pp *ᵥ p') / 2 - b' ⬝ᵥ p' + k') ≤ -P.rho + P.eHat))
 
-/-- The advice of a round (Lemmas SEL and VAL; `advQ` of Bit/BLRun.lean with BL-O's test and step): for the
+/-- The advice of a round (Lemmas SEL and VAL, with BL-O's test and step): for the
 test call, the selection `selT` of BL-O's test point for P°'s test function at P°'s state `so`, draw `ξ` and
 observation `Y`; for line μ, BL-O's answer. -/
 noncomputable def advQO (orc : (Fin d → ℚ) → ℕ → Bool) (c : CfgO d) (n : ℕ) (st : St d) (ξ' : Fin d → ℚ) (ζ' : ℚ)

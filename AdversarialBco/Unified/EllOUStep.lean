@@ -13,8 +13,8 @@ public import AdversarialBco.Unified.EllOUSep
 /-!
 # A test step of ELL-O with the blocks uniform in `d`
 
-`XVO.testStepO` (EllOStep.lean) on `sepCallOD`: `SepBlockOKU`, `GaugeBlockOKU`, `d` in the register `0` in the
-test's data (`hT0`), the register `0` kept by the test block (`hNt0`).
+`XVO.testStepOD`: a test of ELL-O in its block on `sepCallOD`, with `SepBlockOKU`, `GaugeBlockOKU`, `d` in the
+register `0` in the test's data (`hT0`), the register `0` kept by the test block (`hNt0`).
 -/
 
 namespace AdversarialBco.Uni.EllO

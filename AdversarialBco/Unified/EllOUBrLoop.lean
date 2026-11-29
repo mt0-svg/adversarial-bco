@@ -5,7 +5,7 @@ Authors: mt0-svg
 -/
 module
 
-public import AdversarialBco.Unified.EllOBrLoop
+public import AdversarialBco.Unified.EllOBrPre
 public import AdversarialBco.Unified.EllOUStep
 
 @[expose] public section
@@ -13,7 +13,7 @@ public import AdversarialBco.Unified.EllOUStep
 /-!
 # The loop of the ELL-O branch with the blocks uniform in `d`
 
-`XVO.ellLoopBrO` (EllOBrLoop.lean) on `XVO.testStepOD`.
+`XVO.ellLoopBrOD`: the loop of the ELL-O branch (`d ≥ 2`) on `XVO.testStepOD`.
 -/
 
 namespace AdversarialBco.Uni.EllO

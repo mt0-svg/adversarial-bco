@@ -27,7 +27,7 @@ namespace AdversarialBco.Unified.Eng
 
 open AdversarialBco AdversarialBco.Poly AdversarialBco.Poly.Layer2 AdversarialBco.Bit.Cpl
 open AdversarialBco.Unified.World AdversarialBco.Unified.BLO AdversarialBco.Unified.Asm
-open AdversarialBco.Unified.BudK (BudOK RunCaseK poK parK budO)
+open AdversarialBco.Unified.BudK (poK parK)
 open AdversarialBco.Bit.BLP (Par St Mode init refX refPt cV cM opN)
 open AdversarialBco.BitRAM (toE)
 open AdversarialBco.Poly.Conj1 (fL)
@@ -36,34 +36,6 @@ open Matrix
 variable {d : ℕ}
 
 /-! ## The epoch start -/
-
-theorem deltaO_lt_one (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : deltaO d n k < 1 :=
-  (BudK.deltaO_le d n k hd hn).trans_lt (Bit.Asm.deltaBL_lt_one hd hn)
-
-/-- Lemma ENC on `ε` at `k`: `0 < ε ≤ ε' ≤ 1/2` and `ε' - ε ≤ w_ε`. -/
-theorem eps_factsK {d n k : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (hc : RunCaseK d n k) (hbud : BudOK d n k) :
-    0 < (poK d n k).eps ∧ (poK d n k).eps ≤ ((parK d n k).eps : ℝ) ∧ ((parK d n k).eps : ℝ) ≤ 1 / 2 ∧
-      ((parK d n k).eps : ℝ) - (poK d n k).eps ≤ BudK.we d n k := by
-  have H := rowHyp_of d n (deltaO d n k) hd hn (deltaO_pos d n k hd hn) (deltaO_lt_one d n k hd hn)
-    (hc.trans (by norm_num))
-  have h0 : 0 < (poK d n k).eps := eps_pos_of_rows H
-  have h1 := hbud.enc.eps_le
-  have h2 := hbud.enc.eps_rel
-  have htp0 : 0 ≤ BudK.tp d n k := by unfold BudK.tp; positivity
-  have htp1 : BudK.tp d n k ≤ 1 := by
-    unfold BudK.tp; rw [div_le_one (by positivity)]; exact one_le_pow₀ (by norm_num)
-  have hc' : (poK d n k).eps ≤ 1 / 4 := hc
-  unfold BudK.eps at h1 h2
-  unfold BudK.we BudK.eps
-  generalize ((parK d n k).eps : ℝ) = e' at *
-  generalize (poK d n k).eps = e at *
-  generalize BudK.tp d n k = tp at *
-  refine ⟨h0, h1, ?_, ?_⟩ <;> nlinarith
-
-/-- The frame of BL-O's configuration on an input of `TheoremUnified`. -/
-theorem frameW {n : ℕ} {δ r0 R0 : ℚ} {a : Fin d → ℚ} {K : Set (E d)} {orc : (Fin d → ℚ) → ℕ → Bool}
-    (hI : InpU n δ r0 R0 a K orc) (w : BitRAMO.WorldO d) : FrameO K orc (cfgW d n δ r0 R0 a w) :=
-  ⟨hI.convex, hI.compact.isClosed, hI.hr0, hI.hrR, hI.ball_in, hI.ball_out, hI.orc⟩
 
 /-- A good position of `PgGood` is a good position of BL-O's configuration. -/
 theorem goodPos_of_pg {K : Set (E d)} {c : CfgO d} {R : ℝ} (h : PgGood d K R (some c.S)) : GoodPos K c R := by
@@ -98,14 +70,6 @@ set_option hygiene false in
 local notation "CC" => cfgW d n δ r0 R0 a (envWorld orc coin loss noise ω.1)
 set_option hygiene false in
 local notation "DB" => dBL d n δ
-
-/-- `0 < ε < 1` at P°'s parameters in the case `ε ≤ 1/4`. -/
-theorem eps01 (hI : InpU n δ r0 R0 a K orc) (hc : RunCaseO d n δ) :
-    0 < (df2oPar d n (dBL d n δ)).eps ∧ (df2oPar d n (dBL d n δ)).eps < 1 := by
-  have H := rowHyp_of d n (dBL d n δ) hI.hd hI.hn (deltaO_pos d n _ hI.hd hI.hn)
-    (deltaO_lt_one d n _ hI.hd hI.hn) (hc.trans (by norm_num))
-  have hc' : (df2oPar d n (dBL d n δ)).eps ≤ 1 / 4 := hc
-  exact ⟨eps_pos_of_rows H, by linarith⟩
 
 end Rec
 

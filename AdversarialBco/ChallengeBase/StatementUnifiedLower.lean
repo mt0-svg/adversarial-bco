@@ -175,7 +175,7 @@ The hypotheses of `TheoremLowerU` hold for every `d`, `n` at the closed unit bal
 constant learner on `Unit` (`lowerU_hyps_satisfiable`); those of `TheoremLowerUProg` hold at the closed unit ball about
 the rational centre `0` with its exact membership oracle and the program of three instructions that plays the point
 `0`, the centre, in every round and reads no coin, with the windows `D = D' = 0`, for every `d`, `n`, `δ` and oracle
-(`progU_hyps_satisfiable`). The Comparator configurations config-minimax-q.json and config-matched.json certify these
+(`progU_hyps_satisfiable`). The Comparator configurations config-minimax-q.json and config-v25.json certify these
 two witnesses.
 -/
 

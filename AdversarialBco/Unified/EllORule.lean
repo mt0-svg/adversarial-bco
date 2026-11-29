@@ -10,12 +10,12 @@ public import AdversarialBco.Unified.EllOBlock
 @[expose] public section
 
 /-!
-# UNI-ELL (c): statement (c), the rule of ELL-O on the oracle machine
+# UNI-ELL (c): the bounds of the rule of ELL-O on the oracle machine
 
 The magnitudes of the block (`bigO`) are at most `160000 W^2` and its units (`ellOU`) at most `10^10 (W + Kt)^8`,
-`W = d + ellOSz I + κ + 1`, from ELL-R's size bounds (`ellLam_le`, `ellJ_le`). With `XVO.ellO` this gives `ellORule`:
-`xellO` with the SEP layout `sepLayO B` and the gauge layout `gaugeLayO B` meets `EllOBlockOK` with `C = 10^10`,
-`k₀ = 8` and the block sizes `215`, `112`, `14`.
+`W = d + ellOSz I + κ + 1`, from ELL-R's size bounds (`ellLam_le`, `ellJ_le`); with `XVO.ellO` they give the rule of
+the ELL-O block uniform in `d` (`ellOBlockOKU`, EllOURule.lean) with `C = 10^10`, `k₀ = 8` and the block sizes
+`215`, `112`, `14`.
 -/
 
 namespace AdversarialBco.Uni.EllO
@@ -140,27 +140,5 @@ theorem ellOU_le (I : EllOI d) (κ Kt : ℕ) (hd : 1 ≤ d) :
       _ = 265202400 * Y ^ 6 := by ring
   unfold ellOMU ellJU ellBrOU bisBrOU ellPreU constOU cstX
   omega
-
-/-! ## Statement (c) -/
-
-/-- **Statement (c), the rule of ELL-O on the oracle machine**: `xellO` with the layouts `sepLayO B` and
-`gaugeLayO B` meets `EllOBlockOK` with `C = 10^10`, `k₀ = 8` and the block sizes `215`, `112`, `14`. -/
-theorem ellORule : EllORule := by
-  refine ⟨xellO, sepLayO, gaugeLayO, 10000000000, 8, 215, 112, 14, ?_⟩
-  intro d L XO ℓa ℓ B sepc gc hS hG I κ TB TDat T Kt bt St Nt Art σ hL hB hd hDc hTB hav hst hTD hin hbt hℓ hℓa
-  set W := d + ellOSz I + κ + 1 with hW
-  have hW1 : 1 ≤ W := by omega
-  have hW2 : W ^ 2 ≤ W ^ 8 := pow_le_pow_right₀ hW1 (by norm_num)
-  have hW3 : W ^ 3 ≤ W ^ 8 := pow_le_pow_right₀ hW1 (by norm_num)
-  have hW1' : W ≤ W ^ 8 := by
-    calc W = W ^ 1 := (pow_one W).symm
-      _ ≤ W ^ 8 := pow_le_pow_right₀ hW1 (by norm_num)
-  have h3 : (d + ellOSz I + 1) ^ 3 ≤ W ^ 3 := Nat.pow_le_pow_left (by omega) 3
-  have hB' : ∀ hr : 0 < I.r, ∀ he : 0 < I.e, bigO I κ ≤ 10000000000 * W ^ 8 := fun hr he => by
-    have := bigO_le I κ hd hr he
-    rw [← hW] at this
-    omega
-  refine XVO.mono (XVO.ellO hL hd hB hDc hS hG hTB hav hst hTD hin (fun hr he => (hB' hr he).trans hbt) hℓ
-    (fun hr he => (hB' hr he).trans_lt hℓa) (by omega) (by omega)) (ellOU_le I κ Kt hd) (fun _ h => h)
 
 end AdversarialBco.Uni.EllO

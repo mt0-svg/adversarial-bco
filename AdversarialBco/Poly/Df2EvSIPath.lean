@@ -155,38 +155,4 @@ theorem stB_of (H : DetBase c δ π m) {s : ℕ} (hI : c.StInv π s) : stB (M0 c
 
 theorem M0_nonneg (p : Df2OPar) : 0 ≤ M0 p := by unfold M0; positivity
 
-/-! ## The event G on the path -/
-
-/-- The play is in `K~`. -/
-theorem play_mem_Kt (H : DetBase c δ π m) (s : ℕ) : WithLp.toLp 2 (c.play π s) ∈ c.Kt := by
-  obtain ⟨hconv, hcl, hball, -, -⟩ := H.body
-  have hε0 := H.rows.pos_eps
-  have hε1 : c.p.eps < 1 := by have := H.heps; linarith
-  have h := play_mem c.Kt c.p.eps hconv hcl hball hε0 hε1 (WithLp.toLp 2 (c.X π s))
-  have e1 : WithLp.toLp 2 (c.play π s) = (c.pip π s)⁻¹ • WithLp.toLp 2 (c.X π s) := WithLp.toLp_smul 2 _ _
-  have h0 : (0 : E d) ∈ c.Kt := hball (Metric.mem_closedBall_self zero_le_one)
-  have := hconv.smul_mem_of_zero_mem h0 h (t := 1 - c.p.eps) ⟨by linarith, by linarith⟩
-  rw [smul_smul, mul_inv_cancel₀ (by linarith : (1 - c.p.eps) ≠ 0), one_smul] at this
-  rw [e1]; exact this
-
-/-- On G: `|Y_s| ≤ L/(2ε)`. -/
-theorem ybd_G (H : DetBase c δ π m) (hG : c.EvG π m) {s : ℕ} (hs : s ≤ c.tau π m) :
-    |c.Y π s| ≤ c.p.Le / (2 * c.p.eps) := by
-  obtain ⟨he, hg, -⟩ := hG s hs
-  have hgv := (H.adm s (H.le_tau_lt hs)).2 _ (play_mem_Kt H s)
-  refine ybound (c.pip π s) (gauge c.Kt (WithLp.toLp 2 (c.X π s))) (π.g s (WithLp.toLp 2 (c.play π s))) (π.e s)
-    c.p.Le (df2Lg c.p c.n) c.p.eps H.rows.pos_eps H.heps rfl (gauge_nonneg _) hg hgv.1 hgv.2 he ?_ ?_ H.one_le_Le
-  · have := H.rows.clg; rw [H.Le_eq]; linarith
-  · have := H.rows.r4; simp only [df2C0] at this; exact this
-
-/-- On G: `|ξ_s|² ≤ (32/9) d log(1/δ_e)`. -/
-theorem xibd_G (H : DetBase c δ π m) (hG : c.EvG π m) {s : ℕ} (hs : s ≤ c.tau π m) :
-    π.xi s ⬝ᵥ π.xi s ≤ 32 / 9 * d * Real.log (1 / c.p.δe) := by
-  obtain ⟨-, -, hx⟩ := hG s hs
-  have := H.rows.clg
-  have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  calc _ ≤ 8 * d / 3 * df2Lg c.p c.n := hx
-    _ ≤ 8 * d / 3 * (4 / 3 * Real.log (1 / c.p.δe)) := by gcongr
-    _ = _ := by ring
-
 end AdversarialBco.Poly.EvSI

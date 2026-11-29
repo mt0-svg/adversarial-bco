@@ -14,7 +14,7 @@ public import AdversarialBco.Bit.RegMeas
 /-!
 # UNI-MEAS: the regret is measurable on the environment's space (`RegMeasU`)
 
-`regMeasU : RegMeasU`, the port of Bit/RegMeas.lean's `measurable_regret` to the oracle machine and to a noisy
+`regMeasU : RegMeasU`, the argument of Bit/RegMeas.lean on the oracle machine and for a noisy
 adversary on any probability space (route Sec. 3.14). The feedback at a state reached with at most `n` rounds is the
 loss of the last round at its point, which lies in `K`, plus its noise: measurable in `ω` (`FbMeasO`). So the points of
 the rounds `t < n` are measurable with countably many values (M2, `playedO_meas` of Unified/RunFacts.lean), and so is

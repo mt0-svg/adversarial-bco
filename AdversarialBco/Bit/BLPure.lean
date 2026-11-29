@@ -89,9 +89,6 @@ def lnErr (q N : ℕ) : ℚ := 2 * N.size * (4 * q + 1) / 2 ^ q
 
 /-! ## Procedure PARAM -/
 
-/-- `N_e = 15 · 2^17 d^3 n^4 = 1/δe` at BL's confidence `δ = 2^{-19}/(d n)^3`. -/
-def Ne (d n : ℕ) : ℕ := 15 * 2 ^ 17 * d ^ 3 * n ^ 4
-
 /-- BL's parameters: the precisions and every rational field of the table. -/
 structure Par where
   /-- BL's precision `p = 10 ℓe + 16 ℓd + 160`. -/
@@ -137,48 +134,6 @@ structure Par where
   /-- The slack `ê = 2^{-p + 3ℓe + 6ℓd + 64}`. -/
   eHat : ℚ
 
-/-- Procedure PARAM at `(d, n)`. -/
-def par (d n : ℕ) : Par :=
-  let ne := Ne d n
-  let le := ne.size
-  let ld := d.size
-  let p := 10 * le + 16 * ld + 160
-  let q := p + 2 * le.size + 24
-  let pF := p + 2 * le + 4 * ld + 40
-  let L0 := lnQ q ne
-  let ηe := lnErr q ne
-  let L1 := lnQ q (2 * d + 2)
-  let η1 := lnErr q (2 * d + 2)
-  let rn := sqrtDn q n
-  let rd := sqrtDn q d
-  let Le := 36 * (L0 - ηe)
-  let Lehi := 36 * (L0 + ηe)
-  let lam := rnd pF (1 / (725 * d * Le ^ 2))
-  let eta := rnd pF (rd / (Le * rn))
-  let R := up pF (134 * d * sqrtUp q (L1 + η1))
-  let s := sqrtUp q (rnd pF (1 / (8 * Le)))
-  { p := p
-    q := q
-    pF := pF
-    B := 2 * (p + (n * (d + 2)).size + 2)
-    Ne := ne
-    Lam := d * ne
-    Le := Le
-    eps := up pF (14500 * d * (rd + 1 / 2 ^ q) * Lehi ^ 5 / rn)
-    lam := lam
-    eta := eta
-    sig2 := rnd pF (1 / (8 * Le))
-    rho := dn pF (1450 * d ^ 2 * Le ^ 3)
-    kapc := rnd pF (eta * lam / (4 * (1 - lam) ^ 2))
-    nu := rnd pF (1 / (1 - lam))
-    R := R
-    sb := dn pF (1 / ((ne : ℚ) ^ 2 * R * (R + 1)))
-    W := up pF (R + 4 * d * sqrtUp q (ne / Le))
-    A0 := rnd p s
-    B0 := rnd p (1 / s)
-    Rint := ⌈R⌉₊
-    eHat := 1 / 2 ^ (p - 3 * le - 6 * ld - 64) }
-
 /-! ## The state, the modes, the configuration -/
 
 /-- BL's state in mode `run`: the mean, the pair `(A, B)` (`P = B Bᵀ`, `S = A Aᵀ` never
@@ -219,24 +174,6 @@ structure Cfg (d : ℕ) where
   /-- The frame centre `c` of P1. -/
   c : Fin d → ℚ
 
-/-- The kept rows of the input (P3): the indices `i` with `a_i ≠ 0`. -/
-def keptIdx {m : ℕ} (A : Matrix (Fin m) (Fin d) ℚ) : List (Fin m) := (List.finRange m).filter fun i => A i ≠ 0
-
-/-- P3 ROWS: the rows of `K~ = posBody K S'` over the kept rows, from the input and the position. -/
-def mkCfg (d n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ) (c : Fin d → ℚ)
-    (S : (Fin d → ℚ) × Matrix (Fin d) (Fin d) ℚ) : Cfg d where
-  par := par d n
-  m := (keptIdx A).length
-  α := fun i => S.2ᵀ *ᵥ A ((keptIdx A).get i)
-  β := fun i => b ((keptIdx A).get i) - A ((keptIdx A).get i) ⬝ᵥ S.1
-  μS := S.1
-  AS := S.2
-  c := c
-
-/-- P5 MODE: `off` if `ε' > 1/2` or some kept `β̃_i ≤ 0`, else `run` at the epoch start. -/
-def mode0 (cfg : Cfg d) : Mode d :=
-  if 1 / 2 < cfg.par.eps ∨ ∃ i, cfg.β i ≤ 0 then .off else .run (init cfg.par d)
-
 /-- The gauge of `K~` at `X` from the kept rows: `max(0, max_i α̃_i·X/β̃_i)` (the rows lemma of BL (c)). -/
 def gaugeQ (cfg : Cfg d) (X : Fin d → ℚ) : ℚ := (List.ofFn fun i => cfg.α i ⬝ᵥ X / cfg.β i).foldl max 0
 
@@ -245,13 +182,6 @@ def ptQ (cfg : Cfg d) (X : Fin d → ℚ) : ℚ := max 1 (gaugeQ cfg X / (1 - cf
 
 /-- `X' = μ' + (1 - λ') A'ξ'`. -/
 def XQ (cfg : Cfg d) (st : St d) (ξ : Fin d → ℚ) : Fin d → ℚ := st.mu + (1 - cfg.par.lam) • (st.A *ᵥ ξ)
-
-/-- R2 PLAYPT: the play `x' = μ_S + A_S (X'/pt')` in mode `run`, `μ_S` in mode `guard`, `c` in mode `off`. -/
-def playPt (cfg : Cfg d) (mo : Mode d) (ξ : Fin d → ℚ) : Fin d → ℚ :=
-  match mo with
-  | .off => cfg.c
-  | .guard => cfg.μS
-  | .run st => cfg.μS + cfg.AS *ᵥ ((ptQ cfg (XQ cfg st ξ))⁻¹ • XQ cfg st ξ)
 
 /-! ## The projection calls -/
 
@@ -270,18 +200,6 @@ structure CallQ (d : ℕ) where
   P : Matrix (Fin d) (Fin d) ℚ
   f : Fin d → ℚ
   e : ℚ
-
-/-- BL's routines that this file does not define (label R): the projection routine and the
-prologue routines FRAME and TRI-OGD staged. `pos d n m A b cs` reads the coins `cs 0, ..., cs (K0 d n - 1)`. -/
-structure Routines where
-  /-- ELL-R (`d ≥ 2`) or BIS-R (`d = 1`). -/
-  ap : ∀ {d : ℕ}, CallQ d → Option (Fin d → ℚ)
-  /-- The coins read by the prologue. -/
-  K0 : ℕ → ℕ → ℕ
-  /-- P1 FRAME: the frame centre. -/
-  ctr : (d n m : ℕ) → Matrix (Fin m) (Fin d) ℚ → (Fin m → ℚ) → Fin d → ℚ
-  /-- P2 POS: the position `(μ_S, A_S)` from the coin stream. -/
-  pos : (d n m : ℕ) → Matrix (Fin m) (Fin d) ℚ → (Fin m → ℚ) → (ℕ → Bool) → (Fin d → ℚ) × Matrix (Fin d) (Fin d) ℚ
 
 /-- The region `K_ε' = {y | α̃_i·y ≤ (1 - ε') β̃_i}` with the quadratic `yᵀHy/2 - g·y ≤ ℓ`, the outer radius `R_int`,
 radius `r`, objective `(P, f)`, accuracy `e`. -/
@@ -319,100 +237,5 @@ def rB (P : Par) : ℚ := P.sb * (1 - P.eps)
 
 /-- The accuracy of line μ, `e_BL = δe/(128 n² R'² d)`. -/
 def eBL (P : Par) (d n : ℕ) : ℚ := 1 / (P.Ne * (128 * (n : ℚ) ^ 2 * P.R ^ 2 * d))
-
-/-- The round after the play, from the mode before the round, the draw `ξ'`, the dither `ζ'` and the reading
-`obs = ⌊2^p f_t(x'_t)⌋` (R4): R5 YOBS to R15 COMMIT. The mode after the round. -/
-def step (ap : CallQ d → Option (Fin d → ℚ)) (cfg : Cfg d) (n : ℕ) (mo : Mode d) (ξ : Fin d → ℚ) (ζ : ℚ)
-    (obs : ℤ) : Mode d :=
-  match mo with
-  | .off => .off
-  | .guard => .guard
-  | .run st =>
-    let P := cfg.par
-    let w := st.A *ᵥ ξ
-    let X := XQ cfg st ξ
-    let pt := ptQ cfg X
-    -- R5 YOBS
-    let Y := rnd P.p (pt * ((obs : ℚ) / 2 ^ P.p + ζ) / 2 + 2 * (pt - 1) / P.eps)
-    -- R7 FACTOR
-    let c := P.kapc * Y
-    let a := 1 - c
-    let q := a + c * (ξ ⬝ᵥ ξ)
-    if a < 1 / 2 ∨ q < 1 / 2 then .guard else
-    let s1 := sqrtDn P.p (1 / a)
-    let s3 := sqrtDn P.p a
-    let rq := sqrtDn P.p q
-    let s2 := rnd P.p (c / (s3 * rq * (s3 + rq)))
-    let s4 := rnd P.p (c / (s3 + rq))
-    -- R8 PAIR
-    let A' := rndM P.p (s1 • st.A - s2 • vecMulVec w ξ)
-    let B' := rndM P.p (s3 • st.B + s4 • vecMulVec (st.B *ᵥ ξ) ξ)
-    -- R9 INCR
-    let u := st.B *ᵥ ξ
-    let v := st.Bᵀ *ᵥ st.mu
-    let b' := st.b + rndV P.p (c • ((u ⬝ᵥ st.mu) • u - st.B *ᵥ v))
-    let k' := st.k + rnd P.p (c / 2 * ((u ⬝ᵥ st.mu) ^ 2 - v ⬝ᵥ v))
-    let g := rndV P.p ((Y * P.nu) • u)
-    let G' := st.G + g
-    let l' := st.l + rnd P.p (g ⬝ᵥ st.mu)
-    -- R10 TRACE
-    if 2 * (P.Lam : ℚ) < frob2 B' ∨ 2 * (P.Lam : ℚ) < frob2 A' then .guard else
-    let Pp := B' * B'ᵀ
-    let wp := b' - (P.eta / 2) • G'
-    -- R11 TEST (first round of an epoch: the region `K_ε'`, the ball radius `1 - ε'`)
-    let callT : CallQ d :=
-      if st.first then callOf cfg 0 0 0 (1 - P.eps) Pp wp ((1 - P.eps) ^ 2 / (P.Ne * d * 8))
-      else callOf cfg (st.B * st.Bᵀ) st.b (LT P - st.k) (rB P / 2) Pp wp (rB P ^ 2 / (P.Ne * d * 8))
-    match ap callT with
-    | none => .guard
-    | some p' =>
-      -- R12 FIRE
-      if P.eta * (l' - G' ⬝ᵥ p') - 2 * (p' ⬝ᵥ (Pp *ᵥ p') / 2 - b' ⬝ᵥ p' + k') ≤ -P.rho + P.eHat then
-        .run (init P d)
-      else
-      -- R13 WMU
-      let s5 := rnd P.p (P.eta * Y * P.nu / q)
-      let wmu := st.mu - s5 • w
-      if (2 * P.W) ^ 2 < wmu ⬝ᵥ wmu then .guard else
-      -- R14 LINE
-      match ap (callOf cfg Pp b' (Lmu P - k') (rB P / 2) Pp (Pp *ᵥ wmu) (eBL P d n)) with
-      | none => .guard
-      -- R15 COMMIT
-      | some mu' => .run ⟨false, mu', A', B', b', k', G', l'⟩
-
-/-! ## The run against a strategy -/
-
-/-- BL's configuration on the input `(d, n, m, A, b)` on the coin stream `cs`: P1, P2, P3, P4. -/
-def cfgOf (R : Routines) (d n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ) (cs : ℕ → Bool) : Cfg d :=
-  mkCfg d n m A b (R.ctr d n m A b) (R.pos d n m A b cs)
-
-/-- The draw of round `t`. -/
-def drawAt (R : Routines) (d n : ℕ) (cs : ℕ → Bool) (t : ℕ) : (Fin d → ℚ) × ℚ :=
-  draw cs (R.K0 d n) (par d n).B d t
-
-/-- BL's run against the strategy `σ` on the coins `cs`: the mode before round `t` and the points played in the
-rounds `< t` (`0` from round `t` on). The reading of round `t` is `⌊2^p f_t(x'_t)⌋` with the loss
-`f_t = lossAd σ 0 x t` of the frozen statement (the game has no noise). -/
-noncomputable def traj (R : Routines) (d n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ) (σ : Strategy d)
-    (cs : ℕ → Bool) : ℕ → Mode d × (ℕ → Fin d → ℚ)
-  | 0 => (mode0 (cfgOf R d n m A b cs), fun _ => 0)
-  | t + 1 =>
-    let cfg := cfgOf R d n m A b cs
-    let prev := traj R d n m A b σ cs t
-    let dr := drawAt R d n cs t
-    let x := playPt cfg prev.1 dr.1
-    let h := Function.update prev.2 t x
-    let o : ℤ := ⌊(2 : ℝ) ^ cfg.par.p * lossAd σ 0 (fun i => toE (h i)) t (toE x)⌋
-    (step R.ap cfg n prev.1 dr.1 dr.2 o, h)
-
-/-- BL's mode before round `t`. -/
-noncomputable def modeAt (R : Routines) (d n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
-    (σ : Strategy d) (cs : ℕ → Bool) (t : ℕ) : Mode d :=
-  (traj R d n m A b σ cs t).1
-
-/-- BL's play of round `t`, a rational point. -/
-noncomputable def play (R : Routines) (d n m : ℕ) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ) (σ : Strategy d)
-    (cs : ℕ → Bool) (t : ℕ) : Fin d → ℚ :=
-  playPt (cfgOf R d n m A b cs) (modeAt R d n m A b σ cs t) (drawAt R d n cs t).1
 
 end AdversarialBco.Bit.BLP

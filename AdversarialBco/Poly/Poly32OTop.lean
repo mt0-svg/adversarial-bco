@@ -6,7 +6,7 @@ Authors: mt0-svg
 module
 
 public import AdversarialBco.Poly.Df2CompProof
-public import AdversarialBco.Poly.Df2ParBounds
+public import AdversarialBco.Poly.Df2Run
 public import AdversarialBco.Poly.Df2WorldAz
 public import AdversarialBco.Poly.Df2WorldDetProof
 public import AdversarialBco.Poly.MachAPBase
@@ -19,8 +19,13 @@ public import AdversarialBco.Poly.Df2AzumaProof
 public import AdversarialBco.Poly.Df2OracleProof
 public import AdversarialBco.Poly.Df2PropGProof
 public import AdversarialBco.Poly.Df2ApMeasProof
-public import AdversarialBco.Poly.MachDf2Caps
-public import AdversarialBco.Conj1Arith.ProcStage
+public import AdversarialBco.Poly.MachDf2
+public import AdversarialBco.Poly.MachVL
+public import AdversarialBco.Poly.MachPGPar
+public import AdversarialBco.Poly.PgLemmas
+public import AdversarialBco.Poly.PgProbProof
+public import AdversarialBco.Poly.MachPGBound
+public import AdversarialBco.Poly.MachAPOne
 public import AdversarialBco.Poly.Df2DetProof
 
 @[expose] public section

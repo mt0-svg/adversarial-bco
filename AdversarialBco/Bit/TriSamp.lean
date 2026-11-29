@@ -104,9 +104,6 @@ noncomputable def triBu (d : ℕ) : ℝ := (d + 1) / 2 ^ triBv d
 noncomputable def triNe (d ℓ : ℕ) : ℕ :=
   Nat.clog 2 ⌈16 * triD2 d * (2 * (3 / 2 * (triGu d + triBu d)) ^ 2 + 4 * triGu d ^ 2 * ℓ) / (9 * triElo d ^ 2)⌉₊
 
-/-- `j_s`: the step `s' = 2^{-j_s}`, the largest power of two with `s'² (G_up + β_up)² N' ≤ Δ²`. -/
-noncomputable def triJs (d ℓ : ℕ) : ℕ := Nat.clog 4 ⌈(triGu d + triBu d) ^ 2 * 2 ^ triNe d ℓ / triD2 d⌉₊
-
 /-- The rounding of every coordinate down to the grid `2^{-B_v}`. -/
 noncomputable def triRound {d : ℕ} (Bv : ℕ) (v : PgSp d) : PgSp d :=
   WithLp.toLp 2 fun k => (⌊v k * 2 ^ Bv⌋ : ℝ) / 2 ^ Bv
@@ -1104,51 +1101,6 @@ theorem _root_.AdversarialBco.Bit.gs_pair_law {α : Type*} [MeasurableSpace α] 
       simp [hpair]
 
 end AdversarialBco.Bit.Aux_gs_pair_law
-
-namespace AdversarialBco.Bit.Aux_rows_norm_le
-
-
-open Matrix MeasureTheory ProbabilityTheory
-open scoped ENNReal NNReal InnerProductSpace Matrix.Norms.Frobenius
-open AdversarialBco.Poly AdversarialBco.Bit
-
-theorem _root_.AdversarialBco.Bit.rows_norm_le {d m : ℕ} (α : Fin m → EuclideanSpace ℝ (Fin d)) (β : Fin m → ℝ)
-    (hB : Metric.closedBall 0 1 ⊆ {y | ∀ k, inner ℝ (α k) y ≤ β k}) (k : Fin m) : ‖α k‖ ≤ β k := by
-  by_cases hzero : α k = 0
-  · rw [hzero, norm_zero]
-    have hmem : (0 : EuclideanSpace ℝ (Fin d)) ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1 := by
-      rw [Metric.mem_closedBall, dist_self]
-      norm_num
-    have hsub := hB hmem
-    have hinner := hsub k
-    simpa [hzero, inner_zero_right] using hinner
-  · have hnorm_pos : 0 < ‖α k‖ := (norm_pos_iff.mpr hzero)
-    set y := (‖α k‖⁻¹ : ℝ) • α k with hy
-    have hynorm : ‖y‖ = 1 := by
-      show ‖(‖α k‖⁻¹ : ℝ) • α k‖ = 1
-      calc
-        ‖(‖α k‖⁻¹ : ℝ) • α k‖ = ‖(‖α k‖⁻¹ : ℝ)‖ * ‖α k‖ := by rw [norm_smul]
-        _ = ‖α k‖⁻¹ * ‖α k‖ := by rw [norm_inv, norm_norm]
-        _ = 1 := by field_simp [hnorm_pos.ne']
-    have hmem : y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1 := by
-      rw [Metric.mem_closedBall, dist_eq_norm, sub_zero, hynorm]
-    have hsub := hB hmem
-    have hinner := hsub k
-    have hcalc : inner ℝ (α k) y = ‖α k‖ := by
-      show inner ℝ (α k) ((‖α k‖⁻¹ : ℝ) • α k) = ‖α k‖
-      rw [real_inner_smul_right]
-      have hsq : inner ℝ (α k) (α k) = ‖α k‖ ^ 2 := by
-        have h := inner_self_eq_norm_sq (𝕜 := ℝ) (α k)
-        simpa using h
-      rw [hsq]
-      calc
-        ‖α k‖⁻¹ * ‖α k‖ ^ 2 = (‖α k‖⁻¹ * ‖α k‖) * ‖α k‖ := by ring
-        _ = 1 * ‖α k‖ := by field_simp [hnorm_pos.ne']
-        _ = ‖α k‖ := by simp
-    rw [hcalc] at hinner
-    exact hinner
-
-end AdversarialBco.Bit.Aux_rows_norm_le
 
 namespace AdversarialBco.Bit.Aux_tri_cube_mid
 

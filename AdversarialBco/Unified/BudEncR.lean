@@ -71,8 +71,6 @@ noncomputable def eta (r : EncR) : ℝ := Real.sqrt r.d / (r.Le * Real.sqrt r.n)
 noncomputable def sig2 (r : EncR) : ℝ := 1 / (8 * r.Le)
 /-- `ρ = 1450 d^2 Le^3`. -/
 noncomputable def rho (r : EncR) : ℝ := 1450 * r.d ^ 2 * r.Le ^ 3
-/-- `κ_c = η λ/(4 (1 - λ)^2)`. -/
-noncomputable def kc (r : EncR) : ℝ := eta r * lam r / (4 * (1 - lam r) ^ 2)
 /-- `R = 134 d (ln(2d + 2))^{1/2}`. -/
 noncomputable def R (r : EncR) : ℝ := 134 * r.d * Real.sqrt r.la
 /-- `s_b = δe^2/(R(R + 1))`, `δe = 1/N_e`. -/

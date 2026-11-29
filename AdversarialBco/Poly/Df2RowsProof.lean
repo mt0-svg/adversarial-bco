@@ -2352,8 +2352,4 @@ theorem rowHyp_of (d n : ℕ) (δ : ℝ) (hd : 1 ≤ d) (hn : 1 ≤ n) (hδ0 : 0
 
 end Layer2
 
-/-- The rows hold at the parameters of the learner in the regime. -/
-theorem df2RowsHold : Df2RowsHold := fun d n δ hd hn hδ0 hδ1 heps =>
-  Layer2.rows_of _ d n (Layer2.rowHyp_of d n δ hd hn hδ0 hδ1 heps)
-
 end AdversarialBco.Poly

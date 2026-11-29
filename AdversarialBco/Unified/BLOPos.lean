@@ -124,14 +124,4 @@ theorem posFieldMeasO : PosFieldMeasO := by
   · rw [← h2]
     exact ⟨q.2 i, rfl⟩
 
-/-! ## From TRI-OGD-O's good position to the configuration's -/
-
-/-- A good position of `triPosT`'s output in the sense of `PgGood` is a good position of BL-O's configuration. -/
-theorem goodPos_of_pgGood (d n : ℕ) (orc : (Fin d → ℚ) → ℕ → Bool) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (cs : ℕ → Bool)
-    (K : Set (E d)) (Rg : ℝ) (h : PgGood d K Rg (some (castP (posO d n orc δ r0 R0 a cs)))) :
-    GoodPos K (cfgO d n orc δ r0 R0 a cs) Rg := by
-  obtain ⟨P, hP, -, h1, h2, -⟩ := h
-  cases hP
-  exact ⟨h1, h2⟩
-
 end AdversarialBco.Unified.BLO

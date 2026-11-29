@@ -15,10 +15,12 @@ public import AdversarialBco.Bit.Transfer.XFrameRule
 public import AdversarialBco.Bit.Transfer.XTriConsts
 public import AdversarialBco.Bit.Transfer.XTriChain
 public import AdversarialBco.Bit.Transfer.XTriMag
-public import AdversarialBco.Bit.BLRows
+public import AdversarialBco.Bit.BLRun
 public import AdversarialBco.Bit.BLBasic
 public import AdversarialBco.Bit.CoinSchedLaw
-public import AdversarialBco.Conj1.RunAd
+public import AdversarialBco.StatementConj1
+public import AdversarialBco.Poly.Df2Run
+public import AdversarialBco.Poly.MachLang
 public import AdversarialBco.Bit.BLEngine
 public import AdversarialBco.Bit.BLRecMeas
 public import AdversarialBco.Bit.BLPosQ

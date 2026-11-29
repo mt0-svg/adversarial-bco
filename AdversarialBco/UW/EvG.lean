@@ -7,7 +7,9 @@ module
 
 public import AdversarialBco.UW.EvCProc
 public import AdversarialBco.UW.EvPar
-public import AdversarialBco.Poly.Df2EvAdGV
+public import AdversarialBco.Poly.Df2SetEAdV
+public import AdversarialBco.Poly.Df2EvAdMeas
+public import AdversarialBco.Poly.Df2EvGProof
 
 @[expose] public section
 

@@ -7,7 +7,11 @@ module
 
 public import AdversarialBco.UW.EvCRound
 public import AdversarialBco.UW.EvPar
-public import AdversarialBco.Poly.Df2EvAdYV
+public import AdversarialBco.Poly.Df2SetEAdV
+public import AdversarialBco.Poly.Df2EvAdMeas
+public import AdversarialBco.Poly.Df2EvYProof
+public import AdversarialBco.Poly.Df2SIFactsProof
+public import AdversarialBco.Poly.Df2EvVSum
 
 @[expose] public section
 

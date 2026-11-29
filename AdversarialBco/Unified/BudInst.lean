@@ -6,7 +6,7 @@ Authors: mt0-svg
 module
 
 public import AdversarialBco.Unified.BudDefs
-public import AdversarialBco.Unified.BudReg
+public import Mathlib
 public import AdversarialBco.Bit.PieceA.Regime
 
 @[expose] public section
@@ -30,31 +30,7 @@ of `Reg` (Unified/BudReg.lean) at `regK d n k` by definition. `reg_okK` proves `
 namespace AdversarialBco.Unified.BudK
 
 open AdversarialBco AdversarialBco.Poly AdversarialBco.Unified.BLO
-open AdversarialBco.Unified.BudR (Reg)
 
-/-- BL-O's base constants at `(d, n, k)`. -/
-noncomputable def regK (d n k : ℕ) : Reg where
-  d := d
-  n := n
-  Ne := Ne d n k
-  de := de d n k
-  Le := Le d n k
-  lam := lam d n k
-  eta := eta d n k
-  eps := eps d n k
-  rho := rho d n k
-  R := R d n k
-  kc := kc d n k
-  tp := tp d n k
-  eh := eh d n k
-  t2 := 2 ^ ((parK d n k).B / 2)
-  Q := Ne d n k ^ ((1 : ℝ) / 40)
-
-example (d n k : ℕ) : sel d n k = (regK d n k).sel := rfl
-example (d n k : ℕ) : val d n k = (regK d n k).val := rfl
-example (d n k : ℕ) : hTr d n k 3 = (regK d n k).hTr 3 := rfl
-example (d n k : ℕ) : kapO d n k = (regK d n k).kapO := rfl
-example (d n k : ℕ) : regO d n k = (regK d n k).regO := rfl
 
 /-! ## The precision -/
 
@@ -190,135 +166,14 @@ theorem poK_de (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : (poK d n k).δe = 1
   field_simp
   ring
 
-theorem de_eq (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : de d n k = 1 / Ne d n k := poK_de d n k hd hn
-
 theorem Le_eq (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : Le d n k = 36 * Real.log (Ne d n k) := by
   have h : (poK d n k).Le = AdversarialBco.Poly.df2C0 * Real.log (1 / (poK d n k).δe) := rfl
   rw [Le, h, poK_de d n k hd hn, one_div_one_div, AdversarialBco.Poly.df2C0]
-
-theorem lam_eq (d n k : ℕ) : lam d n k = 1 / (725 * d * Le d n k ^ 2) := by
-  have h : (poK d n k).lam = 1 / (AdversarialBco.Poly.df2oClam * d * (poK d n k).Le ^ 2) := rfl
-  rw [lam, h, ← Le, AdversarialBco.Poly.df2oClam]
-
-theorem eta_eq (d n k : ℕ) : eta d n k = Real.sqrt d / (Le d n k * Real.sqrt n) := rfl
-
-theorem eps_eq (d n k : ℕ) : eps d n k = 14500 * d * Real.sqrt d * Le d n k ^ 5 / Real.sqrt n := by
-  have h : (poK d n k).eps =
-      20 * AdversarialBco.Poly.df2oClam * (d * Real.sqrt d) * (poK d n k).Le ^ 5 / Real.sqrt n := rfl
-  rw [eps, h, ← Le, AdversarialBco.Poly.df2oClam]
-  ring
-
-theorem rho_eq (d n k : ℕ) : rho d n k = 1450 * d ^ 2 * Le d n k ^ 3 := by
-  have h : (poK d n k).rho = 2 * AdversarialBco.Poly.df2oClam * d ^ 2 * (poK d n k).Le ^ 3 := rfl
-  rw [rho, h, ← Le, AdversarialBco.Poly.df2oClam]
-  ring
-
-theorem kc_eq (d n k : ℕ) : kc d n k = eta d n k * lam d n k / (4 * (1 - lam d n k) ^ 2) := by
-  have hk : (poK d n k).kap = 1 / 4 := rfl
-  have hk0 : (poK d n k).k0 = ((1 - (poK d n k).lam) ^ 2)⁻¹ := rfl
-  rw [kc, hk, hk0, ← eta, ← lam, div_eq_mul_inv, div_eq_mul_inv, mul_inv]
-  ring
 
 theorem Le_ge0 (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : Bit.PieceA.Le d n ≤ Le d n k := by
   rw [Le_eq d n k hd hn, Bit.PieceA.Le]
   have h0 : (0 : ℝ) < Bit.PieceA.Ne d n := lt_of_lt_of_le one_pos (Ne0_pos d n hd hn)
   have := Real.log_le_log h0 (Ne_ge0 d n k hd hn)
   linarith
-
-theorem Le0_nonneg (d n : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : 0 ≤ Bit.PieceA.Le d n := by
-  unfold Bit.PieceA.Le
-  have := Real.log_nonneg (Ne0_pos d n hd hn)
-  linarith
-
-theorem eps_ge0 (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : Bit.PieceA.eps d n ≤ eps d n k := by
-  rw [eps_eq, Bit.PieceA.eps]
-  have h0 := Le0_nonneg d n hd hn
-  have h1 := Le_ge0 d n k hd hn
-  have hn' : (0 : ℝ) < Real.sqrt n := Real.sqrt_pos.mpr (by exact_mod_cast hn)
-  apply div_le_div_of_nonneg_right _ hn'.le
-  have : Bit.PieceA.Le d n ^ 5 ≤ Le d n k ^ 5 := pow_le_pow_left₀ h0 h1 5
-  have : (0 : ℝ) ≤ 14500 * d * Real.sqrt d := by positivity
-  nlinarith
-
-/-- From `ε ≤ 1/2`: `n ≥ 29000² d³ L^10`. -/
-theorem n_ge_of_eps (d n : ℕ) (L : ℝ) (hn : 1 ≤ n) (h : 14500 * d * Real.sqrt d * L ^ 5 / Real.sqrt n ≤ 1 / 2)
-    (hL : 0 ≤ L) : (29000 : ℝ) ^ 2 * (d : ℝ) ^ 3 * L ^ 10 ≤ n := by
-  have hnpos : 0 < (n : ℝ) := by exact_mod_cast hn
-  have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr hnpos
-  have h2 : 29000 * (d : ℝ) * Real.sqrt d * L ^ 5 ≤ Real.sqrt n := by
-    rw [div_le_iff₀ hs] at h; linarith
-  have h0 : 0 ≤ 29000 * (d : ℝ) * Real.sqrt d * L ^ 5 := by positivity
-  have hsq := pow_le_pow_left₀ h0 h2 2
-  rw [Real.sq_sqrt hnpos.le] at hsq
-  have e : (29000 * (d : ℝ) * Real.sqrt d * L ^ 5) ^ 2 = 29000 ^ 2 * (d : ℝ) ^ 3 * L ^ 10 := by
-    have : Real.sqrt (d : ℝ) ^ 2 = d := Real.sq_sqrt (by positivity)
-    calc (29000 * (d : ℝ) * Real.sqrt d * L ^ 5) ^ 2 = 29000 ^ 2 * (d : ℝ) ^ 2 * Real.sqrt d ^ 2 * L ^ 10 := by ring
-      _ = _ := by rw [this]; ring
-  linarith
-
-/-! ## `Reg.OK` at `k` -/
-
-/-- `Reg.OK` at BL-O's constants in the case `RunCaseK d n k`. -/
-theorem reg_okK (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) (h : RunCaseK d n k) : (regK d n k).OK := by
-  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have he4 : eps d n k ≤ 1 / 4 := h
-  have he0 : Bit.PieceA.eps d n ≤ 1 / 2 := by linarith [eps_ge0 d n k hd hn]
-  have hN0 := Ne_ge0 d n k hd hn
-  have hN700 : (2 : ℝ) ^ 700 < Ne d n k := lt_of_lt_of_le (Bit.PieceA.regime_N hd hn he0) hN0
-  have hNpos : (0 : ℝ) < Ne d n k := lt_trans (by positivity) hN700
-  have hL1 : 17467 ≤ Le d n k :=
-    le_trans (Bit.PieceA.regime_Le hd hn (Bit.PieceA.regime_N hd hn he0)) (Le_ge0 d n k hd hn)
-  have hLpos : 0 ≤ Le d n k := by linarith
-  have hnge : (29000 : ℝ) ^ 2 * (d : ℝ) ^ 3 * Le d n k ^ 10 ≤ n :=
-    n_ge_of_eps d n (Le d n k) hn (by rw [← eps_eq]; linarith) hLpos
-  have hNe : 15 * 2 ^ 17 * (d : ℝ) ^ 3 * (n : ℝ) ^ 4 ≤ Ne d n k := by
-    refine le_trans (le_of_eq ?_) hN0
-    unfold Bit.PieceA.Ne Bit.PieceA.NeN; push_cast; ring
-  refine
-    { hd := hd'
-      hn := hn'
-      hNe := hNe
-      hde := de_eq d n k hd hn
-      hLe := Le_eq d n k hd hn
-      hlam := lam_eq d n k
-      heta := eta_eq d n k
-      heps := eps_eq d n k
-      hrho := rho_eq d n k
-      hkc := kc_eq d n k
-      heps4 := he4
-      hN700 := hN700
-      hL1 := hL1
-      hd15 := le_trans (Bit.PieceA.regime_d15 hd hn he0) hN0
-      hn4 := le_trans (Bit.PieceA.regime_n4 hd) hN0
-      hnge := hnge
-      hL40 := ?_
-      hQ0 := Real.rpow_pos_of_pos hNpos _
-      hQ := ?_
-      htp0 := by show (0 : ℝ) < tp d n k; rw [tp_eq]; positivity
-      htp := ?_
-      heh1 := ?_
-      heh2 := ?_
-      hR1 := Bit.PieceA.ref_R_lower hd
-      hR2 := Bit.PieceA.ref_R_upper hd
-      ht20 := by show (0 : ℝ) < 2 ^ ((parK d n k).B / 2); positivity
-      ht2 := t2_tpK d n k }
-  · show (10 * Le d n k) ^ 40 ≤ Ne d n k
-    have h4 : ((29000 : ℝ) ^ 2 * (d : ℝ) ^ 3 * Le d n k ^ 10) ^ 4 ≤ (n : ℝ) ^ 4 := by gcongr
-    have hd3 : (1 : ℝ) ≤ (d : ℝ) ^ 15 := one_le_pow₀ hd'
-    have hL40 : 0 ≤ Le d n k ^ 40 := by positivity
-    calc (10 * Le d n k) ^ 40 ≤ 15 * 2 ^ 17 * 29000 ^ 8 * Le d n k ^ 40 * (d : ℝ) ^ 15 := by
-          rw [mul_pow]; nlinarith
-      _ = 15 * 2 ^ 17 * (d : ℝ) ^ 3 * ((29000 : ℝ) ^ 2 * (d : ℝ) ^ 3 * Le d n k ^ 10) ^ 4 := by ring
-      _ ≤ 15 * 2 ^ 17 * (d : ℝ) ^ 3 * (n : ℝ) ^ 4 := by gcongr
-      _ ≤ Ne d n k := hNe
-  · show (Ne d n k ^ ((1 : ℝ) / 40)) ^ 40 = Ne d n k
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hNpos.le]; norm_num
-  · show (2 : ℝ) ^ 160 * Ne d n k ^ 10 * (d : ℝ) ^ 16 * tp d n k ≤ 1
-    exact gen_u (NeO d n k) d
-  · show (2 : ℝ) ^ 64 * (d : ℝ) ^ 6 * Ne d n k ^ 3 * tp d n k ≤ eh d n k
-    rw [eh_eq]; exact (gen_eh (NeO d n k) d (NeO_pos d n k hd hn) hd).1
-  · show eh d n k ≤ (2 : ℝ) ^ 73 * (d : ℝ) ^ 6 * Ne d n k ^ 3 * tp d n k
-    rw [eh_eq]; exact (gen_eh (NeO d n k) d (NeO_pos d n k hd hn) hd).2
 
 end AdversarialBco.Unified.BudK

@@ -635,25 +635,6 @@ end Interior
 
 /-! ## The mode and `ε'` -/
 
-theorem stepO_run {orc : (Fin d → ℚ) → ℕ → Bool} {c : CfgO d} {n : ℕ} {mo : Mode d} {ξ : Fin d → ℚ} {ζ : ℚ}
-    {obs : ℤ} {st' : St d} (h : stepO orc c n mo ξ ζ obs = .run st') : ∃ st, mo = .run st := by
-  cases mo with
-  | off => simp [stepO] at h
-  | guard => simp [stepO] at h
-  | run st => exact ⟨st, rfl⟩
-
-theorem modeO_run (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (w : BitRAMO.WorldO d) :
-    ∀ (t : ℕ) (st : St d), modeO d n δ r0 R0 a w t = .run st →
-      ∃ st0, mode0O w.orc (cfgW d n δ r0 R0 a w) = .run st0 := by
-  intro t
-  induction t with
-  | zero => intro st h; exact ⟨st, h⟩
-  | succ t ih =>
-    intro st h
-    simp only [modeO, trajO] at h
-    obtain ⟨st1, h1⟩ := stepO_run h
-    exact ih st1 h1
-
 theorem mode0O_run {orc : (Fin d → ℚ) → ℕ → Bool} {c : CfgO d} {st : St d} (h : mode0O orc c = .run st) :
     crossOK orc c ∧ c.par.eps ≤ 1 / 2 := by
   unfold mode0O at h
@@ -666,11 +647,6 @@ theorem mode0O_run {orc : (Fin d → ℚ) → ℕ → Bool} {c : CfgO d} {st : S
     · rw [if_neg h2] at h
       cases h
 
-theorem parO_eps (d n : ℕ) (δ : ℚ) : (parO d n δ).eps =
-    up (parO d n δ).pF (14500 * d * (sqrtDn (parO d n δ).q d + 1 / 2 ^ (parO d n δ).q) *
-      (36 * (lnQ (parO d n δ).q (NeO d n (kDel δ)) + lnErr (parO d n δ).q (NeO d n (kDel δ)))) ^ 5 /
-        sqrtDn (parO d n δ).q n) := rfl
-
 theorem parO_q (d n : ℕ) (δ : ℚ) :
     (parO d n δ).q = (parO d n δ).p + 2 * (NeO d n (kDel δ)).size.size + 24 := rfl
 
@@ -678,48 +654,5 @@ theorem up_nonneg {k : ℕ} {x : ℚ} (hx : 0 ≤ x) : 0 ≤ up k x := by
   unfold up
   apply div_nonneg _ (by positivity)
   exact_mod_cast Int.ceil_nonneg (mul_nonneg hx (by positivity))
-
-/-- `ε' ≥ 0` (for `n = 0` the division by `sqrtDn q 0 = 0` gives `0`). -/
-theorem eps_parO_nonneg (d n : ℕ) (δ : ℚ) (hd : 1 ≤ d) : 0 ≤ (parO d n δ).eps := by
-  rw [parO_eps]
-  apply up_nonneg
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    simp [sqrtDn]
-  have hne : 1 ≤ NeO d n (kDel δ) := by
-    unfold NeO
-    have : 0 < 15 * 2 ^ (17 + kDel δ) * d ^ 3 * n ^ 4 := by positivity
-    omega
-  have hq : 1 ≤ (parO d n δ).q := by rw [parO_q]; omega
-  have hL := Bit.PieceA.lnQ_err (parO d n δ).q (NeO d n (kDel δ)) hq hne
-  have hlog : 0 ≤ Real.log (NeO d n (kDel δ)) := Real.log_nonneg (by exact_mod_cast hne)
-  have hLe : (0 : ℝ) ≤ ((lnQ (parO d n δ).q (NeO d n (kDel δ)) + lnErr (parO d n δ).q (NeO d n (kDel δ)) : ℚ) :
-      ℝ) := by
-    push_cast
-    linarith [(abs_le.1 hL).1]
-  have hLe' : (0 : ℚ) ≤ lnQ (parO d n δ).q (NeO d n (kDel δ)) + lnErr (parO d n δ).q (NeO d n (kDel δ)) := by
-    exact_mod_cast hLe
-  have hrn : 0 ≤ sqrtDn (parO d n δ).q n := by unfold sqrtDn; positivity
-  have hrd : 0 ≤ sqrtDn (parO d n δ).q d := by unfold sqrtDn; positivity
-  apply div_nonneg _ hrn
-  exact mul_nonneg (by positivity) (pow_nonneg (by linarith) 5)
-
-theorem playIntO : PlayIntO := by
-  intro d n δ r0 R0 a K w hd hr0 hK hball horc t
-  have hr0' : (0 : ℝ) < r0 := by exact_mod_cast hr0
-  have ha : toE a ∈ interior K := by
-    rw [mem_interior]
-    exact ⟨ball (toE a) r0, ball_subset_closedBall.trans hball, isOpen_ball, mem_ball_self hr0'⟩
-  unfold playO
-  rcases hm : modeO d n δ r0 R0 a w t with _ | _ | st
-  · exact ha
-  · exact ha
-  · obtain ⟨st0, h0⟩ := modeO_run d n δ r0 R0 a w t st hm
-    obtain ⟨hcross, heps⟩ := mode0O_run h0
-    have hball' : closedBall (toE (cfgW d n δ r0 R0 a w).a) ((cfgW d n δ r0 R0 a w).r0 : ℝ) ⊆ K := hball
-    have heps0 : 0 ≤ (cfgW d n δ r0 R0 a w).par.eps := eps_parO_nonneg d n δ hd
-    have hpl := play_int hK hd hr0' hball' horc hcross heps0 heps
-      (XO (cfgW d n δ r0 R0 a w) st (drawO d n δ r0 R0 w.cs t).1)
-    exact hpl
 
 end AdversarialBco.Unified.BLO

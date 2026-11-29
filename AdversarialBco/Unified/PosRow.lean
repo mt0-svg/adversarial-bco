@@ -17,12 +17,12 @@ UNI-POS (the paper's section on the position), part 3.
 The row of the core gains `(G_b Δ + τ_s)` in the Hoeffding term and `2 τ_s` (`hpSgdTau`). Its budget: `e_lo/8` to the
 rounding `β Δ`, `e_lo/8` to the coupling `2 ε_G`, `e_lo/8` to `2 τ_s` (`τ_s ≤ e_lo/16`), and `5 e_lo/8` to the two
 descent terms; the bound of the field grows from `G_up` to `G_up' = (65/64) G_up` (the selection has
-`‖g‖ ≤ 1 + τ√d ≤ 65/64`). Against v2.1 (`tri_par_row`, Bit/TriSamp2.lean) the horizon doubles: `N' = 2^{n + 1}`,
+`‖g‖ ≤ 1 + τ√d ≤ 65/64`). Against TRI-OGD (`triNe`, Bit/TriSamp.lean) the horizon doubles: `N' = 2^{n + 1}`,
 `n = triNe d ℓ`, and the step is that of the same rule at the new `N'` and `G_up'`.
 
 * `triGuT`, `triNeT`, `triJsT`: `G_up' = G_up + G_up/64`, `n' = n + 1`, `j_s'` the least `j` with
   `4^j ≥ (G_up' + β_up)² N'/Δ²`.
-* `tri_row_tau`: the five terms of the row against `e_lo`, generic (the analogue of `tri_row_main`).
+* `tri_row_tau`: the five terms of the row against `e_lo`, generic.
 * `tri_par_row_tau`: the row at the parameters of dimension `d`, for every `τ_s ∈ [0, e_lo/16]`.
 * `tri_par_GuT`: `(1 + a_s)² + ((1 + a_s) M_d + κ/(√d a))² ≤ G_up'²` for `0 ≤ a_s ≤ 1/64` (the hypothesis `hGb` of
   `triCoreTau`).
@@ -93,8 +93,7 @@ theorem tri_par_basic (d : ℕ) (hd : 1 ≤ d) :
     linarith
   exact ⟨hD2, helo0, helo1, tri_elo_le d (triLh (triS d)) hd hLh1⟩
 
-/-- **The row (R) with the slack `τ_s`**, generic: the analogue of `tri_row_main` (Bit/TriLeaves.lean) for the bound
-of `hpSgdTau`. -/
+/-- **The row (R) with the slack `τ_s`**, generic, for the bound of `hpSgdTau`. -/
 theorem tri_row_tau (Δ Δu Gb Gu β βu ℓ ℓu s N εG elo τs : ℝ) (hΔ : 0 < Δ) (hΔu : Δ ≤ Δu)
     (hGb : 0 ≤ Gb) (hGu : Gb ≤ Gu) (hβ : 0 ≤ β) (hβu : β ≤ βu) (hℓ : 0 ≤ ℓ) (hℓu : ℓ ≤ ℓu) (hN : 0 < N)
     (hs : 0 < s) (hs1 : Δ ^ 2 < 4 * s ^ 2 * (Gu + βu) ^ 2 * N) (hs2 : s ^ 2 * (Gu + βu) ^ 2 * N ≤ Δ ^ 2)

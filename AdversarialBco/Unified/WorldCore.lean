@@ -13,10 +13,9 @@ public import AdversarialBco.Bit.ShadowCoup
 /-!
 # The abstract coupled world
 
-Proposition SHADOW and the reference analysis of the bit chain (Bit/ShadowIface.lean and the files after it) live on
-the world `WΩ = (gs, noise)` under `gaussStream ⊗ ν` with the filtration `cσ d`. Here the same objects on any
-probability space `Ω` with a world map `w : Ω → WΩ` and an abstract filtration `𝓕` (`CWorld`), which may hold more
-than the stream and the noise: the losses of an environment of `TheoremUnified` and its other randomness.
+Proposition SHADOW and the reference analysis of the bit chain on any probability space `Ω` with a world map
+`w : Ω → WΩ` into the world `WΩ = (gs, noise)` and an abstract filtration `𝓕` (`CWorld`), which may hold more than the
+stream and the noise: the losses of an environment of `TheoremUnified` and its other randomness.
 
 * `CWorld`, `WorldLawOK`: the world and its law clauses: the terms of the stream known before round `t` and the
   noises of the rounds `< t` are `𝓕 t`-measurable; the stream has the law `gaussStream`; (W1) the draw of round `t`
@@ -24,10 +23,11 @@ than the stream and the noise: the losses of an environment of `TheoremUnified` 
   (W2) the noise of round `t` has conditional mean `0` and conditional `E exp(ε²) ≤ 2` given
   `H_t = 𝓕 t ∨ σ(draw of round t)` (UNI-NOISE, (W1), (W2), on the filtration itself);
 * `WorldLawOK.xi_law`, `WorldLawOK.z_law`: the laws of the draw and of the coupling coordinates;
-* `LossProcW`, `RunW`: `Df2LossProcF` and `Run` with `Ω` in place of `WΩ`; the definitions of `Run` (the mode, the
-  plays, the noise, the virtual epochs, the events of P°) read the world through `w`;
+* `LossProcW`, `RunW`: a loss process adapted to `𝓕`, and BL's run as the coupling layer reads it, on `Ω`; the
+  definitions of `RunW` (the mode, the plays, the noise, the virtual epochs, the events of P°) read the world through
+  `w`;
 * `PosHypW`, `BLMeasW`, `BitsHypW`, `EngineHypW`, `ShadowPropW`, `RefPropW`, `CoupStepPropW`: the hypotheses and the
-  statements of Bit/ShadowIface.lean on `CWorld`.
+  statements of SHADOW on `CWorld`.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -126,7 +126,7 @@ end WorldLawOK
 
 /-! ## The losses and the run record on an abstract world -/
 
-/-- A loss process adapted to a filtration of an abstract space (`Df2LossProcF` with `Ω` in place of `WΩ`). -/
+/-- A loss process adapted to a filtration of an abstract space. -/
 structure LossProcW (d n : ℕ) (K : Set (E d)) {Ω : Type} [m0 : MeasurableSpace Ω] (𝒢 : Filtration ℕ m0) where
   /-- The parameter space of the losses. -/
   Λ : Type
@@ -149,7 +149,7 @@ attribute [instance] LossProcW.mΛ
 noncomputable def lamAtW {Ω Λ : Type} (n : ℕ) (lam : ℕ → Ω → Λ) (a s : ℕ) (ω : Ω) : Λ :=
   if a + s < n then lam (a + s) ω else lam a ω
 
-/-- `Run` of Bit/ShadowIface.lean on an abstract coupled world. -/
+/-- BL's run as the coupling layer reads it, on an abstract coupled world. -/
 structure RunW (d n : ℕ) (K : Set (E d)) {Ω : Type} [MeasurableSpace Ω] (W : CWorld d Ω) where
   /-- The losses, chosen against BL. -/
   F : LossProcW d n K W.𝓕
@@ -182,54 +182,8 @@ noncomputable def lossR (B : RunW d n K W) (t : ℕ) (ω : Ω) : E d → ℝ :=
 noncomputable def zeta (B : RunW d n K W) (t : ℕ) (ω : Ω) (m : Df2Mode d) : ℝ :=
   B.Coup (B.sh t ω m).1 (B.sh t ω m).2 (W.zz t ω)
 
-/-- The mode of P° before round `t`. -/
-noncomputable def mode (B : RunW d n K W) (δ : ℝ) : ℕ → Ω → Df2Mode d
-  | 0, _ => .run (df2Init (df2oPar d n δ) d)
-  | t + 1, ω => (cRoundA n δ K (B.pos ω) (apAdv (B.adv t ω (mode B δ t ω))) (B.lossR t ω) (W.nz t ω)
-      (W.xi t ω) (B.zeta t ω (mode B δ t ω)) (mode B δ t ω)).2
-
-/-- The play of P° in round `t`. -/
-noncomputable def refPlay (B : RunW d n K W) (δ : ℝ) (t : ℕ) (ω : Ω) : E d :=
-  (cRoundA n δ K (B.pos ω) (apAdv (B.adv t ω (B.mode δ t ω))) (B.lossR t ω) (W.nz t ω) (W.xi t ω)
-    (B.zeta t ω (B.mode δ t ω)) (B.mode δ t ω)).1
-
-/-- The noise of P°'s path in round `t`: `(ε_t + ζ*_t)/2`. -/
-noncomputable def eRef (B : RunW d n K W) (δ : ℝ) (t : ℕ) (ω : Ω) : ℝ :=
-  (W.nz t ω + B.zeta t ω (B.mode δ t ω)) / 2
-
-/-- The context of P°'s virtual epoch started before round `a`. -/
-noncomputable def ctx (B : RunW d n K W) (δ : ℝ) (a : ℕ) (ω : Ω) : Df2Ctx d :=
-  df2CtxAtF d n δ (kTh n δ K (B.pos ω)) fun s => apAdv (B.adv (a + s) ω (B.mode δ (a + s) ω))
-
-/-- The path of P°'s virtual epoch started before round `a`. -/
-noncomputable def path (B : RunW d n K W) (δ : ℝ) (a : ℕ) (ω : Ω) : Df2Path d :=
-  ⟨fun s => gTh n δ K (fun t => B.F.L t (lamAtW n B.F.lam a s ω)) a s (B.pos ω), fun s => B.eRef δ (a + s) ω,
-    fun s => W.xi (a + s) ω⟩
-
 /-- The case of the analysis: BL's position is good. -/
 def Case (B : RunW d n K W) (δ : ℝ) (ω : Ω) : Prop := PgGood d K (df2oPar d n δ).R (some (B.pos ω))
-
-/-- The mean loss of round `t` of P° given the past. -/
-noncomputable def mean (B : RunW d n K W) (δ : ℝ) (t : ℕ) (ω : Ω) : ℝ :=
-  ∫ z, B.loss ω t ((cRoundA n δ K (B.pos ω) apCall (B.lossR t ω) 0 z 0 (B.mode δ t ω)).1) ∂gaussK d
-
-/-- The Azuma event of P°. -/
-def Az (B : RunW d n K W) (δ : ℝ) (ω : Ω) : Prop :=
-  ∑ t ∈ Finset.range n, B.loss ω t (B.refPlay δ t ω) ≤
-    ∑ t ∈ Finset.range n, B.mean δ t ω + Real.sqrt (2 * n * Real.log (7 / (df2oPar d n δ).δe))
-
-/-- `Ω_ref`: every virtual epoch of P° meets the five events of DET at its horizon, and the Azuma event holds. -/
-def Good (B : RunW d n K W) (δ : ℝ) (ω : Ω) : Prop :=
-  (∀ a < n, (B.ctx δ a ω).EvG (B.path δ a ω) (n - a) ∧ (B.ctx δ a ω).EvY (B.path δ a ω) (n - a) ∧
-    (B.ctx δ a ω).EvLQ (B.path δ a ω) (n - a) ∧ (B.ctx δ a ω).EvSDF (B.path δ a ω) (n - a) ∧
-    (B.ctx δ a ω).EvDQ (B.path δ a ω) (n - a)) ∧ B.Az δ ω
-
-/-- The shift of round `t` on P°'s run. -/
-noncomputable def shR (B : RunW d n K W) (δ : ℝ) (t : ℕ) (ω : Ω) : ℝ × ℝ := B.sh t ω (B.mode δ t ω)
-
-/-- Round `t` decouples. -/
-def D (B : RunW d n K W) (δ : ℝ) (t : ℕ) (ω : Ω) : Prop :=
-  B.zeta t ω (B.mode δ t ω) ≠ (B.shR δ t ω).1 + (B.shR δ t ω).2 * W.zz t ω 0 / 2
 
 end RunW
 
@@ -252,41 +206,6 @@ structure BLMeasW (B : RunW d n K W) : Prop where
 /-- (O4), the bit clause. -/
 def BitsHypW (B : RunW d n K W) (δbits : ℝ) : Prop := W.μ B.bitsᶜ ≤ ENNReal.ofReal δbits
 
-/-- Step 1 of SHADOW on the good events. -/
-structure EngineHypW (B : RunW d n K W) (δ κ0 κ1 : ℝ) : Prop where
-  shift : ∀ ω, B.Case δ ω → B.Good δ ω → ω ∈ B.bits → ∀ t < n, (∀ s < t, ¬ B.D δ s ω) →
-    0 < (B.shR δ t ω).2 ∧ tvB (B.shR δ t ω).1 (B.shR δ t ω).2 ≤ κ0 + κ1 * |W.nz t ω|
-  regret : ∀ ω, B.Case δ ω → B.Good δ ω → ω ∈ B.bits → (∀ s < n, ¬ B.D δ s ω) →
-    ∑ t ∈ Finset.range n, B.loss ω t (B.play t ω) ≤ ∑ t ∈ Finset.range n, B.loss ω t (B.refPlay δ t ω) + 1
-
 end Hyp
-
-/-! ## The statements -/
-
-/-- Proposition SHADOW on an abstract coupled world. -/
-def ShadowPropW : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ) (K : Set (E d)) (Ω : Type) [MeasurableSpace Ω] (W : CWorld d Ω) (B : RunW d n K W)
-    (δpos δbits κ0 κ1 : ℝ),
-    Regime d n δ → IsClosed K → Convex ℝ K → WorldLawOK W → PosHypW B δ δpos → CoupLaw B.Coup → CoupTV B.Coup →
-    BLMeasW B → BitsHypW B δbits → EngineHypW B δ κ0 κ1 → 0 ≤ δpos → 0 ≤ δbits → 0 ≤ κ0 → 0 ≤ κ1 →
-      W.μ {ω | bReg d n δ + 1 < regretPts K (B.loss ω) (fun t => B.play t ω) n} ≤
-        ENNReal.ofReal (δpos + deltaRef d n δ + δbits + n * (κ0 + κ1))
-
-/-- (O1) on an abstract coupled world. -/
-def RefPropW : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ) (K : Set (E d)) (Ω : Type) [MeasurableSpace Ω] (W : CWorld d Ω) (B : RunW d n K W),
-    Regime d n δ → IsClosed K → Convex ℝ K → WorldLawOK W → Measurable[W.𝓕 0] B.pos → CoupLaw B.Coup →
-    BLMeasW B →
-      W.μ {ω | B.Case δ ω ∧ ¬ B.Good δ ω} ≤ ENNReal.ofReal (deltaRef d n δ) ∧
-        ∀ ω, B.Case δ ω → B.Good δ ω → regretPts K (B.loss ω) (fun t => B.refPlay δ t ω) n ≤ bReg d n δ
-
-/-- Step 2 of SHADOW on an abstract coupled world. -/
-def CoupStepPropW : Prop :=
-  ∀ (d n : ℕ) (δ : ℝ) (K : Set (E d)) (Ω : Type) [MeasurableSpace Ω] (W : CWorld d Ω) (B : RunW d n K W)
-    (κ0 κ1 : ℝ),
-    Regime d n δ → IsClosed K → Convex ℝ K → WorldLawOK W → Measurable[W.𝓕 0] B.pos → CoupLaw B.Coup →
-    CoupTV B.Coup → BLMeasW B → 0 ≤ κ0 → 0 ≤ κ1 → ∀ t,
-      W.μ {ω | B.D δ t ω ∧ 0 < (B.shR δ t ω).2 ∧ tvB (B.shR δ t ω).1 (B.shR δ t ω).2 ≤ κ0 + κ1 * |W.nz t ω|} ≤
-        ENNReal.ofReal (κ0 + κ1)
 
 end AdversarialBco.Unified.World

@@ -50,8 +50,8 @@ def GaugeLay.OKU (L : Layout) (g : GaugeLay) : Prop := GaugeLay.OK L g ∧ 0 < g
 def GaugeDisjU (g : GaugeLay) (S N : ℕ → Prop) (Ar : ℕ → ℕ → Prop) : Prop :=
   GaugeDisj g S N Ar ∧ ∀ j, N j → j ≠ 0
 
-/-- The contract of a gauge block uniform in `d`: `GaugeBlockOK` with the layout `GaugeLay.OKU`, the disjointness
-`GaugeDisjU` and `d` in the register `0` at the start. -/
+/-- The contract of a gauge block uniform in `d`: that of the gauge block with the layout `GaugeLay.OKU`, the
+disjointness `GaugeDisjU` and `d` in the register `0` at the start. -/
 def GaugeBlockOKU (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (g : GaugeLay) (gc : XCmdO → XCmdO) : Prop :=
   ∀ (TB : XCmdO) (TDat : Env d → Prop) (T : (Fin d → ℚ) → Bool) (Kt bt : ℕ) (St Nt : ℕ → Prop)
     (Art : ℕ → ℕ → Prop) (σ : Env d) (D : ℤ) (N : Fin d → ℤ) (Da : ℤ) (Na : Fin d → ℤ) (Hn Hd : ℤ) (j b : ℕ),

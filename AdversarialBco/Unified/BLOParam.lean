@@ -101,12 +101,6 @@ theorem kDel_eq {δ : ℚ} (h0 : 0 < δ) : kDel δ = ((δ.den + δ.num.toNat - 1
     rw [mul_add, mul_one] at this
     omega
 
-theorem deltaO_pos (d n k : ℕ) (hd : 1 ≤ d) (hn : 1 ≤ n) : 0 < deltaO d n k := by
-  unfold deltaO
-  have : (0 : ℝ) < d := by exact_mod_cast hd
-  have : (0 : ℝ) < n := by exact_mod_cast hn
-  positivity
-
 /-- **UNI-DELTA.** -/
 theorem deltaO_holds : DeltaO := by
   intro d n δ hd hn h0 h1
@@ -160,10 +154,6 @@ theorem parN_B_pos (ne d n : ℕ) : 0 < (parN ne d n).B := by
   unfold parN; dsimp only; omega
 
 theorem parO_B_pos (d n : ℕ) (δ : ℚ) : 0 < (parO d n δ).B := parN_B_pos _ _ _
-
-/-- **The schedule**: `0 < B`, `K0O = 2 B P0O`, the windows `winL`, `winN`. -/
-theorem schedOKO : SchedOKO := fun d n δ r0 R0 _ =>
-  ⟨parO_B_pos d n δ, ⟨P0O d n δ r0 R0, rfl⟩, rfl, rfl⟩
 
 /-- The prologue blocks hold the coins of the position: `m_st L' ≤ K0O`. -/
 theorem LposO_le_K0O (d n : ℕ) (δ r0 R0 : ℚ) : LposO d n δ r0 R0 ≤ K0O d n δ r0 R0 := by

@@ -11,8 +11,11 @@ project:
     constant times d^(3/2) sqrt(n) log^5(2dn) + d sqrt(n log(2/delta)) log^(9/2)(2dn) with probability at least
     1 - delta. On the same bodies, for d >= 4e6, n >= d^10, delta < 1/2 and log(1/delta) <= n/d^6, the minimax
     (1 - delta)-quantile of the regret is at least a constant times
-    d^(3/2) sqrt(n)/log d + d sqrt(n log(1/delta))/(log d sqrt(log n)), and the minimax mean of its positive part at
-    least a constant times d^(3/2) sqrt(n)/log d; the program attains both up to factors polylogarithmic in d and n.
+    d^(3/2) sqrt(n)/log d + d sqrt(n log(1/delta))/(log d sqrt(log n)), and for log(1/delta) >= 60 losses fixed in
+    advance already force the second term; the minimax mean of the positive part of the regret is at least a constant
+    times d^(3/2) sqrt(n)/log d; the program attains both up to factors polylogarithmic in d and n. On the rational
+    polytopes of Bubeck, Eldan and Lee a program of the same machine without an oracle has expected regret at most a
+    constant times d^(3/2) sqrt(n) log^5(2dn), which with the lower bound on the cube proves their Conjecture 1.
   authors: [mt0-svg]
   license: "Apache-2.0"
 
@@ -21,14 +24,14 @@ sources:
     authors: ["Sébastien Bubeck", "Ronen Eldan", "Yin Tat Lee"]
     id: "https://doi.org/10.1145/3453721"
     type: article
-    location: "Conjecture 1 (arXiv:1607.03084): the lower bound in mean on the cube, Corollary 1.8 of the original proof"
+    location: "Conjecture 1 (arXiv:1607.03084): the upper bound on its rational polytopes and the lower bound in mean on the cube, Corollary 1.6 of the original proof"
     relationship: background
     author_endorsement: not-contacted
   - title: "Optimal regret for adversarial bandit convex optimisation in polynomial time"
     authors: [mt0-svg]
     id: "https://github.com/mt0-svg/adversarial-bco"
     type: original-proof
-    location: "paper/main.tex, Theorems 1.2 to 1.7 and 3.2 and Corollary 1.8, in the form of Section 8.1"
+    location: "paper/main.tex, Theorems 1.2 and 1.4 and Corollaries 1.3, 1.5 and 1.6, in the form of Section 7.1"
     relationship: formalizes
     author_endorsement: n/a
 
@@ -39,43 +42,55 @@ classification:
   msc2020: ["68Q32", "90C25", "62L05", "03B35"]
 
 status:
-  scope: "Theorems 1.2 to 1.7 and 3.2 and Corollary 1.8 with their constants, with no hypothesis beyond those of the statements; the other numbered statements as steps of their proofs, in the form the paper states them (alignment)"
+  scope: "Theorems 1.2 and 1.4 and Corollaries 1.3, 1.5 and 1.6 with their constants, with no hypothesis beyond those of the statements; the other numbered statements as steps of their proofs, in the form the paper states them (alignment)"
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
-    - declaration: "AdversarialBco.theoremUnified"
-      file: "AdversarialBco/UW/TheoremU.lean"
+    - declaration: "AdversarialBco.UW.theoremUW"
+      file: "AdversarialBco/UW/Main.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-unified.json"
+      comparator_config: "config-uw.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.UW.theoremUnified_of_UW"
+      file: "AdversarialBco/UW/ToUnified.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-uw.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Unified.UnifiedSanity.weakMemOracle_exact"
       file: "AdversarialBco/Unified/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-unified.json"
+      comparator_config: "config-uw.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Unified.UnifiedSanity.histσ_le"
       file: "AdversarialBco/Unified/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-unified.json"
+      comparator_config: "config-uw.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Unified.UnifiedSanity.hyps_satisfiable"
       file: "AdversarialBco/Unified/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-unified.json"
+      comparator_config: "config-uw.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Unified.UnifiedSanity.noisyAdv_signNoise"
       file: "AdversarialBco/Unified/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-unified.json"
+      comparator_config: "config-uw.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Unified.UnifiedSanity.nil_not_costOKO"
       file: "AdversarialBco/Unified/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-uw.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.theoremUnified"
+      file: "AdversarialBco/UW/TheoremU.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: "config-unified.json"
@@ -176,65 +191,131 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: "config-minimax-q.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.UW.theoremUW"
-      file: "AdversarialBco/UW/Main.lean"
+    - declaration: "AdversarialBco.theoremLowerMain"
+      file: "AdversarialBco/V25/Lower.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-uw.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.UW.theoremUnified_of_UW"
-      file: "AdversarialBco/UW/ToUnified.lean"
+    - declaration: "AdversarialBco.theoremLowerMainProg"
+      file: "AdversarialBco/V25/Lower.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-uw.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.Grow.theoremGrowG"
-      file: "AdversarialBco/Grow/Main.lean"
+    - declaration: "AdversarialBco.Grow.theoremGrowFixed"
+      file: "AdversarialBco/V25/Grow.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.Grow.theoremGrowGProg"
-      file: "AdversarialBco/Grow/Main.lean"
+    - declaration: "AdversarialBco.Grow.theoremGrowFixedProg"
+      file: "AdversarialBco/V25/Grow.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.Matched.theoremMinimaxMatched"
-      file: "AdversarialBco/Matched/Main.lean"
+    - declaration: "AdversarialBco.theoremMinimaxTwoSided"
+      file: "AdversarialBco/V25/Minimax.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.Matched.theoremMinimaxMatched_of"
-      file: "AdversarialBco/Matched/Main.lean"
+    - declaration: "AdversarialBco.V25.V25Sanity.stratsFixed_subset"
+      file: "AdversarialBco/V25/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.halfStrat_mem_fixed"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.stratsFixed_nonempty"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.lowerFixed_zero"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.progFixed_zero"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.lowerMain_a_hyps_satisfiable"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.lowerMain_hyps_satisfiable"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.lowerMainProg_a_hyps_satisfiable"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.growG_of_growFixed"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.growGProg_of_growFixedProg"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.minimaxMatched_of_twoSided"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
+      literature_dependencies: []
+    - declaration: "AdversarialBco.V25.V25Sanity.minimaxQ_of_twoSided"
+      file: "AdversarialBco/V25/Sanity.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "config-v25.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Matched.MatchedSanity.growG_hyps_satisfiable"
       file: "AdversarialBco/Matched/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Matched.MatchedSanity.matched_hyps_satisfiable"
       file: "AdversarialBco/Matched/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Matched.MatchedSanity.matched_exceeds_flat"
       file: "AdversarialBco/Matched/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.Matched.MatchedSanity.growGProg_matched_hyps_satisfiable"
       file: "AdversarialBco/Matched/Sanity.lean"
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-matched.json"
+      comparator_config: "config-v25.json"
       literature_dependencies: []
     - declaration: "AdversarialBco.theoremConj1UpperBitHP"
       file: "AdversarialBco/Conj1BitHP/Main.lean"
@@ -266,30 +347,6 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: "config-conj1-bit-hp.json"
       literature_dependencies: []
-    - declaration: "AdversarialBco.theoremConj1Upper"
-      file: "AdversarialBco/Conj1/Main.lean"
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-conj1.json"
-      literature_dependencies: []
-    - declaration: "AdversarialBco.RealRAM.Conj1Sanity.hyps_satisfiable_exists"
-      file: "AdversarialBco/Conj1/Sanity.lean"
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-conj1.json"
-      literature_dependencies: []
-    - declaration: "AdversarialBco.RealRAM.Conj1Sanity.isProbabilityMeasure_runs"
-      file: "AdversarialBco/Conj1/Sanity.lean"
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-conj1.json"
-      literature_dependencies: []
-    - declaration: "AdversarialBco.RealRAM.Conj1Sanity.nil_not_costOKAd"
-      file: "AdversarialBco/Conj1/Sanity.lean"
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: "config-conj1.json"
-      literature_dependencies: []
 
 automation:
   methods:
@@ -298,24 +355,25 @@ automation:
 fidelity:
   divergences: >-
     Every theorem numbers the rounds from 0. Theorem 1.2 states the program as a list of instructions of
-    Definition 4.2, a weak membership oracle as a function from the rational points and the natural numbers to
+    Definition 3.2, a weak membership oracle as a function from the rational points and the natural numbers to
     the booleans with the two clauses of the paper, and an environment as a probability space with measurable fair
     coins and losses and noises whose independences are independences of sigma-algebras and whose conditional moments
     are conditional expectations, almost everywhere; the cost clause asks that from every step with fewer than n rounds
-    played some later step plays one more round at a cost at most B above the first. Theorem 1.3 asks a
-    learner to be jointly measurable and a strategy to read no earlier observation, to take values in [1/8, 7/8] on the
-    body and to be 1/(4 r0)-Lipschitz on R^d and Borel in the history; its clause on programs asks of the program what
-    clause (i) of Theorem 1.2 asserts, with any cost bound; the powers are real powers at a positive base.
-    Theorems 1.4 and 1.7 take as learners the programs of Definition 4.2 with two sequences of
-    windows, and read both payoffs from the tail of the regret, with the outer measure on a set that is not measurable:
-    the mean of the positive part is the integral of the tail over (0, infinity) and the quantile the infimum of the
-    reals at which the tail is at most delta. Theorem 1.5 has the program, inputs, oracles and environments of
-    Theorem 1.2, and Theorem 1.6 the learners, strategies and programs of Theorem 1.3, with the
-    probability asserted strictly greater than delta. Corollary 1.8 gives the polytope by a rational matrix and
-    vector, bounds the numerator and denominator of each entry in lowest terms by the height, allows any centre for the
-    unit ball, writes the diameter hypothesis as |x - y| <= n, and asserts a polytope of the class without naming it.
-    Theorem 3.2 states the program as a list of instructions of Definition 3.1. The other statements
-    are proved as steps of these proofs (Section 8.2 of the paper).
+    played some later step plays one more round at a cost at most W above the first. Corollary 1.3 has the
+    program, inputs, oracles and environments of Theorem 1.2. Theorem 1.4 asks a learner to be jointly
+    measurable and a strategy to read no earlier observation, to take values in [1/8, 7/8] on the body and to be
+    1/(4 r0)-Lipschitz on R^d and Borel in the history, and a strategy with losses fixed in advance to give in each
+    round the same loss for every history; in clauses (ii) and (iv) it asserts the probability strictly greater than
+    delta; its clause on programs asks of the program what clause (i) of Theorem 1.2 asserts, with any cost
+    bound; the powers are real powers at a positive base. Corollary 1.5 takes as learners the programs of
+    Definition 3.2 with two sequences of windows, and reads both payoffs from the tail of the regret, with
+    the outer measure on a set that is not measurable: the mean of the positive part is the integral of the tail over
+    (0, infinity) and the quantile the infimum of the reals at which the tail is at most delta. Corollary 1.6
+    gives the polytope by a rational matrix and vector, bounds the numerator and denominator of each entry in lowest
+    terms by the height, allows any centre for the unit ball, writes the diameter hypothesis as |x - y| <= n, and
+    asserts a polytope of the class without naming it. The other statements are proved as steps of these proofs
+    (Section 7.2
+    of the paper).
 
 review:
   status: agent-reviewed
@@ -325,45 +383,35 @@ alignment:
   namespace: "AdversarialBco"
   statements:
     - source: "Theorem 1.2"
-      lean: "AdversarialBco.theoremUnified"
-      module: "AdversarialBco/UW/TheoremU.lean"
-      status: proved
-      note: "the declaration AdversarialBco.theoremUnified := UW.theoremUnified_of_UW UW.theoremUW (AdversarialBco/UW/TheoremU.lean)"
-    - source: "Theorem 1.3"
-      lean: "AdversarialBco.LowerDeltaQ.theoremLowerUDQ"
-      module: "AdversarialBco/LowerDeltaQ/Statement.lean"
-      status: proved
-      note: "AdversarialBco.LowerDeltaQ.theoremLowerUDQ : TheoremLowerUDQ and AdversarialBco.LowerDeltaQ.theoremLowerUDProgQ : TheoremLowerUDProgQ (AdversarialBco/LowerDeltaQ/Statement.lean), the statements of AdversarialBco/StatementMinimaxQ.lean"
-    - source: "Theorem 1.4"
-      lean: "AdversarialBco.LowerDeltaQ.theoremMinimaxQ"
-      module: "AdversarialBco/LowerDeltaQ/Minimax.lean"
-      status: proved
-      note: "AdversarialBco.LowerDeltaQ.theoremMinimaxQ : TheoremMinimaxQ (AdversarialBco/LowerDeltaQ/Minimax.lean), AdversarialBco.LowerDeltaQ.theoremMinimaxQ_of_UD theoremUnified theoremLowerUDProgQ, with theoremMinimaxQ_of_UD : TheoremUnified -> TheoremLowerUDProgQ -> TheoremMinimaxQ; the statement AdversarialBco.TheoremMinimaxQ (AdversarialBco/StatementMinimaxQ.lean, over the game and the values of AdversarialBco/StatementMinimax.lean)"
-    - source: "Theorem 1.5"
       lean: "AdversarialBco.UW.theoremUW"
       module: "AdversarialBco/UW/Main.lean"
       status: proved
       note: "the proof: AdversarialBco.UW.theoremUW : TheoremUW (AdversarialBco/UW/Main.lean), theoremUW_of_prog at the program of AdversarialBco.UW.ProgW.theoremProgW; the statement AdversarialBco.TheoremUW (AdversarialBco/StatementUW.lean)"
-    - source: "Theorem 1.6"
-      lean: "AdversarialBco.TheoremGrowG"
-      module: "AdversarialBco/StatementMatched.lean"
+    - source: "Corollary 1.3"
+      lean: "AdversarialBco.theoremUnified"
+      module: "AdversarialBco/UW/TheoremU.lean"
       status: proved
-      note: "the statements AdversarialBco.TheoremGrowG and TheoremGrowGProg (AdversarialBco/StatementMatched.lean); their proofs AdversarialBco.Grow.theoremGrowG and theoremGrowGProg (AdversarialBco/Grow/Main.lean)"
-    - source: "Theorem 1.7"
-      lean: "AdversarialBco.Matched.theoremMinimaxMatched"
-      module: "AdversarialBco/Matched/Main.lean"
+      note: "the statement AdversarialBco.TheoremUnified (AdversarialBco/StatementUnified.lean, over the machine of AdversarialBco/StatementBitRAMO.lean); the proof: AdversarialBco.UW.theoremUnified_of_UW (AdversarialBco/UW/ToUnified.lean) applied to AdversarialBco.UW.theoremUW (AdversarialBco/UW/Main.lean); the declaration AdversarialBco.theoremUnified := UW.theoremUnified_of_UW UW.theoremUW (AdversarialBco/UW/TheoremU.lean)"
+    - source: "Theorem 1.4"
+      lean: "AdversarialBco.theoremLowerMain"
+      module: "AdversarialBco/V25/Lower.lean"
       status: proved
-      note: "AdversarialBco.Matched.theoremMinimaxMatched : TheoremMinimaxMatched (AdversarialBco/Matched/Main.lean), the reduction applied to UW.theoremUW, LowerDeltaQ.theoremLowerUDProgQ and Grow.theoremGrowGProg"
-    - source: "Corollary 1.8"
+      note: "clauses (i) and (iii) and the mean bound of (iv): clauses (a), (c) and (b) of AdversarialBco.LowerDeltaQ.theoremLowerUDQ : TheoremLowerUDQ, and of AdversarialBco.LowerDeltaQ.theoremLowerUDProgQ : TheoremLowerUDProgQ for the programs (AdversarialBco/LowerDeltaQ/Statement.lean), the statements of AdversarialBco/StatementMinimaxQ.lean; clause (ii): the class AdversarialBco.Fixed.StratsFixed and the statements AdversarialBco.TheoremGrowFixed and TheoremGrowFixedProg (AdversarialBco/StatementV25.lean); the proofs AdversarialBco.Grow.theoremGrowFixed and AdversarialBco.Grow.theoremGrowFixedProg := growFixedProg_of_growFixed theoremGrowFixed (AdversarialBco/V25/Grow.lean); its form with a strategy of S(K,r0), the statements AdversarialBco.TheoremGrowG and TheoremGrowGProg (AdversarialBco/StatementMatched.lean), through AdversarialBco.V25.V25Sanity.growG_of_growFixed and growGProg_of_growFixedProg (AdversarialBco/V25/Sanity.lean); clauses (iv) and (iii): clauses (a), (b) and (c) of the statements AdversarialBco.TheoremLowerMain and TheoremLowerMainProg (AdversarialBco/StatementV25.lean); the proofs AdversarialBco.theoremLowerMain := V25.lowerMain_of LowerDeltaQ.theoremLowerUDQ Grow.theoremGrowFixed and AdversarialBco.theoremLowerMainProg := V25.lowerMainProg_of_lowerMain theoremLowerMain (AdversarialBco/V25/Lower.lean)"
+    - source: "Corollary 1.5"
+      lean: "AdversarialBco.theoremMinimaxTwoSided"
+      module: "AdversarialBco/V25/Minimax.lean"
+      status: proved
+      note: "the statements of v2.4 that the corollary covers, TheoremMinimaxMatched (AdversarialBco/StatementMatched.lean) and TheoremMinimaxQ (AdversarialBco/StatementMinimaxQ.lean): AdversarialBco.V25.V25Sanity.minimaxMatched_of_twoSided : TheoremMinimaxTwoSided -> TheoremMinimaxMatched and minimaxQ_of_twoSided : TheoremMinimaxTwoSided -> TheoremMinimaxQ (AdversarialBco/V25/Sanity.lean), applied to AdversarialBco.theoremMinimaxTwoSided; the statement AdversarialBco.TheoremMinimaxTwoSided (AdversarialBco/StatementV25.lean), with its implications minimaxMatched_of_twoSided and minimaxQ_of_twoSided (AdversarialBco/V25/Sanity.lean); the proof AdversarialBco.theoremMinimaxTwoSided, through V25.theoremMinimaxTwoSided_of from TheoremUW, TheoremLowerUDProgQ and TheoremLowerMainProg (AdversarialBco/V25/Minimax.lean)"
+    - source: "Corollary 1.6"
       lean: "AdversarialBco.theoremConj1UpperBitHP"
       module: "AdversarialBco/Conj1BitHP/Main.lean"
       status: proved
       note: "the upper half: AdversarialBco.theoremConj1UpperBitHP : TheoremConj1UpperBitHP, conj1BitHP_of_unified theoremUnified (AdversarialBco/Conj1BitHP/Main.lean; the statement of AdversarialBco/StatementConj1BitHP.lean); the lower half: AdversarialBco.theoremConj1LowerPolyDQ_holds : TheoremConj1LowerPolyDQ (AdversarialBco/LowerDeltaQ/Conj1.lean), the cube instance of clause (b) of theoremLowerUDQ; the statement of AdversarialBco/StatementMinimaxQ.lean"
     - source: "Algorithm 2.1"
-      lean: "AdversarialBco.Poly.df2RoundGa"
-      module: "AdversarialBco/Poly/Df2Layer2.lean"
+      lean: "AdversarialBco.UW.df2RoundGaW"
+      module: "AdversarialBco/UW/Defs.lean"
       status: proved
-      note: "AdversarialBco.Poly.df2RoundGa (AdversarialBco/Poly/Df2Layer2.lean) at the exact gauge, with the parameters df2oPar (AdversarialBco/Poly/Df2Run.lean); on the coupled world: AdversarialBco.Bit.Cpl.Run.mode and Run.refPlay (AdversarialBco/Bit/ShadowIface.lean), the routine of round t apAdv of the advice"
+      note: "AdversarialBco.UW.df2RoundGaW and cRoundW (AdversarialBco/UW/Defs.lean) at the exact gauge, with the parameters parW; an epoch of it is an epoch of AdversarialBco.Poly.df2RoundGa (AdversarialBco/Poly/Df2Layer2.lean) on the reweighted path pathW, by mode_pathW and Y_pathW; on a coupled world: AdversarialBco.UW.modeU and refPlayU, the routine of round t apAdv of the advice"
     - source: "Algorithm 2.2"
       lean: "AdversarialBco.Poly.apCall"
       module: "AdversarialBco/Poly/Df2Oracle.lean"
@@ -375,320 +423,240 @@ alignment:
       status: proved
       note: "AdversarialBco.Poly.propAP (AdversarialBco/Poly/Df2OracleProof.lean), the statements PropAP and PropELL1 of AdversarialBco/Poly/Df2Oracle.lean"
     - source: "Theorem 2.4"
-      lean: "AdversarialBco.Unified.World.refPropW_holds"
-      module: "AdversarialBco/Unified/WorldShadowRef.lean"
+      lean: "AdversarialBco.UW.refPropUW_of"
+      module: "AdversarialBco/UW/Reduction.lean"
       status: proved
-      note: "AdversarialBco.Unified.World.refPropW_holds : RefPropW (AdversarialBco/Unified/WorldShadowRef.lean; RefPropW of AdversarialBco/Unified/WorldCore.lean, on every coupled world with WorldLawOK), from AdversarialBco.Unified.World.RunW.refProb and RunW.wdet (AdversarialBco/Unified/WorldShadowRef.lean), RunW.setE_ref and RunW.waz (AdversarialBco/Unified/WorldShadow.lean)"
+      note: "AdversarialBco.UW.refPropUW_of (evProbOfUW rowsUW condIncrW condBiasW lemmaUSetW) (refRegOf (detOf rowsUW sifactsUW)) : RefPropUW (AdversarialBco/UW/Reduction.lean), on every coupled world with WorldLawOK, as theoremUW_of_all assembles it in AdversarialBco.UW.theoremUW (AdversarialBco/UW/Main.lean)"
     - source: "Lemma 2.5"
-      lean: "AdversarialBco.Unified.World.RunW.epoch_bound"
-      module: "AdversarialBco/Unified/WorldShadowRef.lean"
+      lean: "AdversarialBco.UW.epoch_boundU"
+      module: "AdversarialBco/UW/EvSetE.lean"
       status: proved
-      note: "AdversarialBco.Unified.World.RunW.epoch_bound and five_bound (AdversarialBco/Unified/WorldShadowRef.lean), with RunW.setE_ref, eRef_mean and eRef_exp (AdversarialBco/Unified/WorldShadow.lean), from AdversarialBco.Poly.df2EvBudgetsAdV (AdversarialBco/Poly/Df2EvAdV.lean)"
+      note: "AdversarialBco.UW.epoch_boundU (AdversarialBco/UW/EvSetE.lean), with setE_refU, eRefU_mean and eRefU_exp (same file), at the five events of AdversarialBco.UW.evProbUW_of (AdversarialBco/UW/EvMain.lean)"
     - source: "Lemma 2.6"
-      lean: "AdversarialBco.Unified.World.RunW.waz"
-      module: "AdversarialBco/Unified/WorldShadow.lean"
+      lean: "AdversarialBco.UW.RunU.wazU"
+      module: "AdversarialBco/UW/EvAz.lean"
       status: proved
-      note: "AdversarialBco.Unified.World.RunW.waz (AdversarialBco/Unified/WorldShadow.lean), on the event RunW.Az of AdversarialBco/Unified/WorldCore.lean"
+      note: "AdversarialBco.UW.RunU.wazU (AdversarialBco/UW/EvAz.lean), on the event AzU of AdversarialBco/UW/Defs.lean"
     - source: "Lemma 2.7"
-      lean: "AdversarialBco.Unified.World.RunW.wdet"
-      module: "AdversarialBco/Unified/WorldShadowRef.lean"
+      lean: "AdversarialBco.UW.refRegOf"
+      module: "AdversarialBco/UW/RefReg.lean"
       status: proved
-      note: "AdversarialBco.Unified.World.RunW.wdet (AdversarialBco/Unified/WorldShadowRef.lean), on the event RunW.Good of AdversarialBco/Unified/WorldCore.lean, with apAdv_spec for the checked routine"
-    - source: "Theorem 3.2"
-      lean: "AdversarialBco.theoremConj1Upper"
-      module: "AdversarialBco/Conj1/Main.lean"
-      status: proved
-      note: "AdversarialBco.theoremConj1Upper (AdversarialBco/Conj1/Main.lean), of the statement TheoremConj1Upper of AdversarialBco/StatementConj1.lean; through AdversarialBco.theoremConj1Upper_holds (AdversarialBco/Conj1/ChainAd.lean) and AdversarialBco.Poly.theoremConj1Upper_of_regret (AdversarialBco/Conj1/Top.lean)"
+      note: "AdversarialBco.UW.refRegOf (detOf rowsUW sifactsUW) : RefRegUW (AdversarialBco/UW/RefReg.lean), on the event GoodU of AdversarialBco/UW/Defs.lean, with AdversarialBco.Bit.Cpl.apAdv_spec for the checked routine"
     - source: "Theorem 3.3"
-      lean: "AdversarialBco.Conj1Arith.pgThmN"
-      module: "AdversarialBco/Conj1Arith/ProcStage.lean"
-      status: proved
-      note: "AdversarialBco.Conj1Arith.pgThmN (AdversarialBco/Conj1Arith/ProcStage.lean) at the routine clampNSRoutine (AdversarialBco/Conj1Arith/ClampNS.lean), the statement PgThmN of AdversarialBco/Conj1Arith/Proc.lean"
-    - source: "Algorithm 3.4"
-      lean: "AdversarialBco.Poly.df2oPlay"
-      module: "AdversarialBco/Poly/Df2Run.lean"
-      status: proved
-      note: "AdversarialBco.Poly.df2oPlay, with the position df2oPos and the round df2Round (AdversarialBco/Poly/Df2Run.lean); with the exact gauge, AdversarialBco.Poly.df2zPlay (AdversarialBco/Poly/Df2Layer2.lean); against a strategy, AdversarialBco.Poly.Conj1.df2oPlayAd (AdversarialBco/Conj1/RunAd.lean)"
-    - source: "Proposition 3.5"
-      lean: "AdversarialBco.Poly.Mach.VL.df2oMachineL"
-      module: "AdversarialBco/Conj1/MachL.lean"
-      status: proved
-      note: "AdversarialBco.Poly.Mach.VL.df2oMachineL : Df2OMachineL (AdversarialBco/Conj1/MachL.lean), at the program df2Prog compiled (df2oMachineLP), with the step bounds Conj1Arith.kPGNS_boundL (AdversarialBco/Conj1Arith/MachN/Bound.lean) and df2Caps_boundL (AdversarialBco/Conj1/CapsL.lean)"
-    - source: "Lemma 3.6"
-      lean: "AdversarialBco.Poly.Conj1.df2VEWorldAdOf_holds"
-      module: "AdversarialBco/Conj1/WorldVEAd.lean"
-      status: proved
-      note: "(a) AdversarialBco.Poly.Conj1.df2VEWorldAdOf_holds (AdversarialBco/Conj1/WorldVEAd.lean) at AdversarialBco.Poly.df2E1LocAd_holds (AdversarialBco/Poly/Df2EvAd.lean), the statement Df2VEWorldAd of AdversarialBco/Conj1/WorldAd.lean; (b) AdversarialBco.Poly.Conj1.df2AzWorldAdOf_holds (AdversarialBco/Conj1/WorldAzAd.lean), the statement Df2AzWorldAd; (c) AdversarialBco.Poly.Layer2.df2WorldDet_of (AdversarialBco/Poly/Df2WorldDetProof.lean) at AdversarialBco.Poly.SIF.df2SIFacts_holds, the statement Df2WorldDet of AdversarialBco/Poly/Df2Layer2.lean"
-    - source: "Proposition 3.7"
-      lean: "AdversarialBco.Poly.PropGAd.df2PropGAd"
-      module: "AdversarialBco/Poly/Df2PropGAdProof.lean"
-      status: proved
-      note: "AdversarialBco.Poly.PropGAd.df2PropGAd (AdversarialBco/Poly/Df2PropGAdProof.lean), the statement Df2PropGAd of AdversarialBco/Poly/Df2PropGAd.lean, with the comparison run cmpPts, cmpLoss and cmpWorld there"
-    - source: "Proposition 3.8"
-      lean: "AdversarialBco.Poly.df2ORegretMeasAd_holds"
-      module: "AdversarialBco/Conj1/ChainAd.lean"
-      status: proved
-      note: "AdversarialBco.Poly.df2ORegretMeasAd_holds : Df2ORegretMeasAd (AdversarialBco/Conj1/ChainAd.lean; Df2ORegretMeasAd of AdversarialBco/Conj1/Top.lean), from AdversarialBco.Poly.Conj1.df2ORegretMeasAd_of (AdversarialBco/Conj1/CompAd.lean) with C = 10^22"
-    - source: "Theorem 4.3"
       lean: "AdversarialBco.Bit.gsSpec_err"
       module: "AdversarialBco/Bit/GsSpec.lean"
       status: proved
       note: "AdversarialBco.Bit.gsSpec_err on the integer function gsSpec (AdversarialBco/Bit/GsSpec.lean), with the lemmas gsm_mercq_log_err, gsm_radius_err, gsm_half_angle of AdversarialBco/Bit/GsM.lean"
-    - source: "Lemma 4.4"
+    - source: "Lemma 3.4"
       lean: "AdversarialBco.Bit.boxMuller_law2"
       module: "AdversarialBco/Bit/BoxMuller.lean"
       status: proved
       note: "AdversarialBco.Bit.boxMuller_law2 and dyadic_law (AdversarialBco/Bit/BoxMuller.lean), gsm_readCoins_law (AdversarialBco/Bit/GsSpec.lean)"
-    - source: "Corollary 4.5"
+    - source: "Corollary 3.5"
       lean: "AdversarialBco.Bit.boxMuller_pair"
       module: "AdversarialBco/Bit/BoxMuller.lean"
       status: proved
-      note: "the coupling of the rounded pair: AdversarialBco.Bit.boxMuller_pair, from boxMuller_radius and boxMuller_path (AdversarialBco/Bit/BoxMuller.lean); with Theorem BM-INT, inside the proof of AdversarialBco.Bit.triCoreRows (AdversarialBco/Bit/TriStage.lean)"
-    - source: "Algorithm 4.6"
-      lean: "AdversarialBco.Poly.df2RoundGa"
-      module: "AdversarialBco/Poly/Df2Layer2.lean"
+      note: "the coupling of the rounded pair: AdversarialBco.Bit.boxMuller_pair, from boxMuller_radius and boxMuller_path (AdversarialBco/Bit/BoxMuller.lean); for one coordinate, AdversarialBco.Bit.boxMuller_coupling (AdversarialBco/Bit/BoxMuller.lean), with Theorem BM-INT in AdversarialBco.Bit.gs_bad and gs_cpl (AdversarialBco/Bit/TriSamp2.lean), which the proof of AdversarialBco.UniPos.triCoreStageT uses"
+    - source: "Algorithm 3.6"
+      lean: "AdversarialBco.UW.df2RoundGaW"
+      module: "AdversarialBco/UW/Defs.lean"
       status: proved
-      note: "AdversarialBco.Poly.df2RoundGa (AdversarialBco/Poly/Df2Layer2.lean) at the exact gauge, with the parameters df2oPar (AdversarialBco/Poly/Df2Run.lean); on a coupled world: AdversarialBco.Unified.World.RunW.mode and RunW.refPlay (AdversarialBco/Unified/WorldCore.lean), the routine of round t apAdv of the advice"
-    - source: "Lemma 4.7"
-      lean: "AdversarialBco.Uni.cmCert"
-      module: "AdversarialBco/Unified/SepMath.lean"
+      note: "AdversarialBco.UW.df2RoundGaW and cRoundW (AdversarialBco/UW/Defs.lean) at the exact gauge, with the parameters parW, an epoch of AdversarialBco.Poly.df2RoundGa (AdversarialBco/Poly/Df2Layer2.lean) on the reweighted path pathW; on a coupled world: AdversarialBco.UW.modeU and refPlayU (AdversarialBco/UW/Defs.lean), the routine of round t AdversarialBco.Bit.Cpl.apAdv of the advice"
+    - source: "Lemma 3.7"
+      lean: "AdversarialBco.Uni.uni_cm_weakMem"
+      module: "AdversarialBco/Unified/LeafFrozen.lean"
       status: proved
-      note: "AdversarialBco.Uni.cmCert : CmCert (AdversarialBco/Unified/SepMath.lean; CmCert and TestCert of AdversarialBco/Unified/SepSpec.lean), from AdversarialBco.Uni.uni_cm_weakMem; (b): AdversarialBco.Unified.BLO.testCertO : TestCertO (AdversarialBco/Unified/BLOGeom.lean)"
-    - source: "Lemma 4.8"
+      note: "(a): AdversarialBco.Uni.uni_cm_weakMem (AdversarialBco/Unified/LeafFrozen.lean), the answer of the oracle at the point that the certified question asks; (b): AdversarialBco.Unified.BLO.testCertO : TestCertO (AdversarialBco/Unified/BLOGeom.lean)"
+    - source: "Lemma 3.8"
       lean: "AdversarialBco.Uni.gaugeAcc"
       module: "AdversarialBco/Unified/SepMath.lean"
       status: proved
-      note: "(a) AdversarialBco.Uni.gaugeAcc : GaugeAcc and gaugeCertEnd : GaugeCertEnd (AdversarialBco/Unified/SepMath.lean); (b) AdversarialBco.Unified.BLO.crossOKO : CrossOKO; (c) AdversarialBco.Unified.BLO.gaugeBandO : GaugeBandO; (d) AdversarialBco.Unified.BLO.playIntO : PlayIntO (AdversarialBco/Unified/BLOGeom.lean)"
-    - source: "Theorem 4.9"
+      note: "(a) AdversarialBco.Uni.gaugeAcc : GaugeAcc and gaugeCertEnd : GaugeCertEnd (AdversarialBco/Unified/SepMath.lean); (b) AdversarialBco.Unified.BLO.crossOKO : CrossOKO; (c) AdversarialBco.Unified.BLO.gaugeBandO : GaugeBandO; (d) AdversarialBco.UW.BLOW.playIntOW (AdversarialBco/UW/ProgPure.lean), used by AdversarialBco.UW.BLOW.shOW_eqG in the proof of AdversarialBco.UW.BLOW.measRecUW (AdversarialBco/UW/MeasRec.lean)"
+    - source: "Theorem 3.9"
       lean: "AdversarialBco.UniPos.triPosT_bad_sep"
       module: "AdversarialBco/Unified/PosMain.lean"
       status: proved
-      note: "AdversarialBco.UniPos.triPosT_bad_sep (AdversarialBco/Unified/PosMain.lean), from triPosT_bad and triStagesT (AdversarialBco/Unified/PosStage.lean), triCoreTau (PosCore.lean), hpSgdTau (PosSgd.lean) and tri_par_row_tau (PosRow.lean); for BL-O, AdversarialBco.Unified.Asm.posRecO : PosRecO (AdversarialBco/Unified/AsmPos.lean) with posSepO, posCastO, posFieldMeasO and goodPos_of_pgGood (AdversarialBco/Unified/BLOPos.lean, BLOSep.lean) and BudK.triRad_le_R (AdversarialBco/Unified/BudA.lean)"
-    - source: "Theorem 4.10"
+      note: "AdversarialBco.UniPos.triPosT_bad_sep (AdversarialBco/Unified/PosMain.lean), from triPosT_bad, triStagesT, triStage_inputK and triCoreStageT (AdversarialBco/Unified/PosStage.lean), triCoreTau (PosCore.lean), hpSgdTau (PosSgd.lean) and tri_par_row_tau, tri_par_tau (PosRow.lean); isRatPg_triStageNT (PosStage.lean); for BL-O, AdversarialBco.UW.posRecUW : PosRecUW (AdversarialBco/UW/Rec.lean), with AdversarialBco.Unified.Asm.ellPosO_ge (AdversarialBco/Unified/AsmPos.lean) and AdversarialBco.Unified.BLO.posSepO, posCastO, posFieldMeasO (AdversarialBco/Unified/BLOPos.lean, BLOSep.lean), its coins AdversarialBco.Unified.BLO.posO_congr and posLocalO (AdversarialBco/Unified/BLOLocal.lean)"
+    - source: "Theorem 3.10"
       lean: "AdversarialBco.Uni.EllO.ellOCert"
       module: "AdversarialBco/Unified/EllOProof.lean"
       status: proved
-      note: "(a) AdversarialBco.Uni.EllO.ellOCert : EllOCert; (b) AdversarialBco.Uni.EllO.ellOAcc : EllOAcc (AdversarialBco/Unified/EllOMain.lean; the statements of AdversarialBco/Unified/EllSpec.lean), from keep_cut and sep_branch (EllOCut.lean) and ellO_spec, bisO_spec (EllOProof.lean); for the calls of BL-O, AdversarialBco.Unified.BLO.apSpecO : ApSpecO (AdversarialBco/Unified/BLOAp.lean); (c) AdversarialBco.Uni.EllO.ellORule : EllORule (AdversarialBco/Unified/EllORule.lean), with C = 10^10 and k = 8"
-    - source: "Lemma 4.11"
+      note: "(a) AdversarialBco.Uni.EllO.ellOCert : EllOCert; (b) AdversarialBco.Uni.EllO.ellOAcc : EllOAcc (AdversarialBco/Unified/EllOMain.lean; the statements of AdversarialBco/Unified/EllSpec.lean), from keep_cut and sep_branch (EllOCut.lean) and ellO_spec, bisO_spec (EllOProof.lean); for the calls of BL-O, AdversarialBco.Unified.BLO.apSpecO : ApSpecO (AdversarialBco/Unified/BLOAp.lean); (c) AdversarialBco.Uni.EllO.ellOBlockOKU : EllOBlockOKU (AdversarialBco/Unified/EllOURule.lean), the code of ELL-O that BL-O runs, which reads d from the register 0, with C = 10^10 and k = 8"
+    - source: "Lemma 3.11"
       lean: "AdversarialBco.Bit.BLP.RC.PnAn_eq"
       module: "AdversarialBco/Bit/BLRoundAlg.lean"
       status: proved
       note: "AdversarialBco.Bit.BLP.RC.PnAn_eq, An_eq_mul and coef_eq (AdversarialBco/Bit/BLRoundAlg.lean)"
-    - source: "Lemma 4.12"
-      lean: "AdversarialBco.Bit.tv_gauss"
-      module: "AdversarialBco/Bit/TV.lean"
-      status: proved
-      note: "AdversarialBco.Bit.tv_gauss (AdversarialBco/Bit/TV.lean); AdversarialBco.Bit.Cpl.coupLaw_coupMax and coupTV_coupMax on the map coupMax (AdversarialBco/Bit/ShadowCoup.lean)"
-    - source: "Proposition 4.13"
-      lean: "AdversarialBco.Unified.World.shadowPropW_holds"
-      module: "AdversarialBco/Unified/WorldShadowRef.lean"
-      status: proved
-      note: "AdversarialBco.Unified.World.shadowPropW_holds : ShadowPropW (AdversarialBco/Unified/WorldShadowRef.lean; ShadowPropW of AdversarialBco/Unified/WorldCore.lean), from shadowPropW_of, RunW.bad_subset and coupStepPropW_holds"
-    - source: "Lemma 4.14"
-      lean: "AdversarialBco.Unified.World.extOK"
-      module: "AdversarialBco/Unified/WorldExt.lean"
-      status: proved
-      note: "AdversarialBco.Unified.World.extOK : ExtOK (AdversarialBco/Unified/WorldExt.lean), with worldLawOK_extW, exists_extOK, beta_gmap and gmap_law (AdversarialBco/Unified/WorldGMap.lean), prob_ext and shadow_env"
-    - source: "Lemma 4.15"
-      lean: "AdversarialBco.Bit.Sched.w0Law_beta"
-      module: "AdversarialBco/Bit/CoinSchedLaw.lean"
-      status: proved
-      note: "AdversarialBco.Bit.Sched.w0Law_beta, w0Sched, grp_odd and meas_comp_beta (AdversarialBco/Bit/CoinSchedLaw.lean) on the schedule of AdversarialBco/Bit/CoinSched.lean, for BL by AdversarialBco.Bit.Asm.w0Law_blInst (AdversarialBco/Bit/Assembly.lean)"
-    - source: "Proposition 4.16"
-      lean: "AdversarialBco.Unified.ProgO.progO_ok"
-      module: "AdversarialBco/Unified/ProgODrv.lean"
-      status: proved
-      note: "AdversarialBco.Unified.ProgO.progO_ok (AdversarialBco/Unified/ProgODrv.lean), from AdversarialBco.Uni.xtransferO (AdversarialBco/Unified/XTransO.lean) and the driver of AdversarialBco/Bit/Transfer/XDriver.lean (costP, costR)"
-    - source: "Lemma 4.17"
-      lean: "AdversarialBco.Unified.Asm.regMeasU"
-      module: "AdversarialBco/Unified/AsmMeas.lean"
-      status: proved
-      note: "AdversarialBco.Unified.Asm.regMeasU : RegMeasU (AdversarialBco/Unified/AsmMeas.lean), a port of AdversarialBco.Bit.RegMeas.measurable_regret (AdversarialBco/Bit/RegMeas.lean)"
-    - source: "Lemma 4.18"
-      lean: "AdversarialBco.Conj1Poly.polytope_sub_ball"
-      module: "AdversarialBco/Conj1Poly/Geom.lean"
-      status: proved
-      note: "AdversarialBco.Conj1Poly.polytope_sub_ball (AdversarialBco/Conj1Poly/Geom.lean), from extreme_ker, clear_den, gram_det_ne_zero, cramer_int_bound and extreme_norm_le"
-    - source: "Theorem 4.19"
-      lean: "AdversarialBco.Bit.ApQ.frameQ_ball"
-      module: "AdversarialBco/Bit/ApQ/FrameB.lean"
-      status: proved
-      note: "the frame: AdversarialBco.Bit.ApQ.frameQ_ball, from frameQ_d1 and frameQ_d2 (AdversarialBco/Bit/ApQ/FrameB.lean), on the procedure frameQ of AdversarialBco/Bit/RoutQ.lean. The program: AdversarialBco.Bit.Transfer.frameRule : FrameRule (AdversarialBco/Bit/Transfer/XFrameRule.lean; FrameRule of AdversarialBco/Bit/RoutM.lean), with C = 10^8 and k = 11"
-    - source: "Lemma 5.1"
+    - source: "Lemma 3.12"
       lean: "AdversarialBco.UW.BLOW.schedUW"
       module: "AdversarialBco/UW/ParamW.lean"
       status: proved
       note: "AdversarialBco.UW.BLOW.schedUW : SchedUW (implW P C' k), from schedW (AdversarialBco/UW/ParamW.lean), on the case RunCaseUW (AdversarialBco/UW/Defs.lean)"
-    - source: "Theorem 5.2"
-      lean: "AdversarialBco.UW.refPropUW_of"
+    - source: "Lemma 3.13"
+      lean: "AdversarialBco.Bit.tv_gauss"
+      module: "AdversarialBco/Bit/TV.lean"
+      status: proved
+      note: "AdversarialBco.Bit.tv_gauss (AdversarialBco/Bit/TV.lean); AdversarialBco.Bit.Cpl.coupLaw_coupMax and coupTV_coupMax on the map coupMax (AdversarialBco/Bit/ShadowCoup.lean)"
+    - source: "Proposition 3.14"
+      lean: "AdversarialBco.UW.shadowPropUW_of"
       module: "AdversarialBco/UW/Reduction.lean"
       status: proved
-      note: "AdversarialBco.UW.refPropUW_of (evProbOfUW rowsUW condIncrW condBiasW lemmaUSetW) (refRegOf (detOf rowsUW sifactsUW)) : RefPropUW, as theoremUW_of_all assembles it in AdversarialBco.UW.theoremUW (AdversarialBco/UW/Main.lean), which imports both halves"
-    - source: "Lemma 5.3"
-      lean: "AdversarialBco.UW.obsW_sure"
-      module: "AdversarialBco/UW/Interfaces.lean"
+      note: "the union bound: AdversarialBco.UW.shadowPropUW_of : RefPropUW -> CoupStepPropUW -> ShadowPropUW, with bad_subsetU and shadow_envUW (AdversarialBco/UW/Reduction.lean); the coupling of the dithers AdversarialBco.UW.coupStepPropUW (AdversarialBco/UW/Coup.lean)"
+    - source: "Lemma 3.15"
+      lean: "AdversarialBco.Unified.World.extOK"
+      module: "AdversarialBco/Unified/WorldExt.lean"
       status: proved
-      note: "(i): obsW_sure (AdversarialBco/UW/Interfaces.lean) and the first bound of (iv) AdversarialBco.UW.condBiasW : CondBiasW, from cond_bias_w (AdversarialBco/UW/WrapBias.lean); (ii) to (iv): AdversarialBco.UW.SKp.cond_bset, cond_pow_four and bias_round (AdversarialBco/UW/SKpCond.lean), in a round of the epoch AdversarialBco.UW.biasE (AdversarialBco/UW/SKpRound.lean), the constant 52 of lvBias (AdversarialBco/UW/EvCNeeds.lean); (v): lq_d4E (AdversarialBco/UW/EvCLQ.lean) and phiHE_d4E (AdversarialBco/UW/EvEDQ.lean) at the level lvQ"
-    - source: "Lemma 5.4"
-      lean: "AdversarialBco.UW.condIncrW"
-      module: "AdversarialBco/UW/WrapIncr.lean"
-      status: proved
-      note: "(i) AdversarialBco.UW.condIncrW : CondIncrW, from cond_incr_w; (ii) AdversarialBco.UW.lemmaUSetW : LemmaUSetW, from lemmaU_setW (AdversarialBco/UW/WrapIncr.lean)"
-    - source: "Lemma 5.5"
-      lean: "AdversarialBco.UW.evNeedsUW"
-      module: "AdversarialBco/UW/RowsEvNeeds.lean"
-      status: proved
-      note: "(iv): AdversarialBco.UW.evNeedsUW : EvNeedsUW (AdversarialBco/UW/RowsEvNeeds.lean)"
-    - source: "Lemma 5.6"
-      lean: "AdversarialBco.UW.evProbOfUW"
-      module: "AdversarialBco/UW/EvProb.lean"
-      status: proved
-      note: "the lemma: AdversarialBco.UW.evProbOfUW rowsUW condIncrW condBiasW lemmaUSetW : EvProbUW (AdversarialBco/UW/EvProb.lean), which reads evNeedsUW"
-    - source: "Proposition 5.7"
-      lean: "AdversarialBco.UW.DetUW"
-      module: "AdversarialBco/UW/Interfaces.lean"
-      status: proved
-      note: "DetUW as AdversarialBco.UW.detOf rowsUW sifactsUW: detOf : RowsUW -> SIFactsUW -> DetUW (AdversarialBco/UW/DetUW.lean, over DetRound.lean to DetW.lean), with sifactsUW : SIFactsUW (SIFacts.lean)"
-    - source: "Lemma 5.8"
-      lean: "AdversarialBco.UW.RefRegUW"
-      module: "AdversarialBco/UW/Interfaces.lean"
-      status: proved
-      note: "RefRegUW as AdversarialBco.UW.refRegOf (detOf rowsUW sifactsUW): refRegOf : DetUW -> RefRegUW (AdversarialBco/UW/RefReg.lean)"
-    - source: "Lemma 5.9"
+      note: "AdversarialBco.Unified.World.extOK : ExtOK, with worldLawOK_extW and prob_ext (AdversarialBco/Unified/WorldExt.lean) and beta_gmap and gmap_law (AdversarialBco/Unified/WorldGMap.lean); on the run of the learner, AdversarialBco.UW.shadow_envUW (AdversarialBco/UW/Reduction.lean)"
+    - source: "Lemma 3.16"
       lean: "AdversarialBco.UW.obsW_sure"
       module: "AdversarialBco/UW/Interfaces.lean"
       status: proved
       note: "AdversarialBco.UW.obsW_sure and obsW_lip (AdversarialBco/UW/Interfaces.lean)"
-    - source: "Theorem 5.10"
-      lean: "AdversarialBco.UW.BudW.budW"
-      module: "AdversarialBco/UW/BudA.lean"
+    - source: "Proposition 3.17"
+      lean: "AdversarialBco.UW.posRecUW"
+      module: "AdversarialBco/UW/Rec.lean"
       status: proved
-      note: "the other conditions: AdversarialBco.UW.BudW.budW and reg_okW (AdversarialBco/UW/BudA.lean), read by the engine AdversarialBco.UW.Eng.engineOfW : DomW -> EngineRecUW (AdversarialBco/UW/EngMain.lean)"
-    - source: "Proposition 5.11"
-      lean: "AdversarialBco.UW.BLOW.measRecUW"
-      module: "AdversarialBco/UW/MeasRec.lean"
+      note: "(A1): AdversarialBco.UW.posRecUW : PosRecUW; (A2): bitsRecUW : BitsRecUW (AdversarialBco/UW/Rec.lean); the record recUW (AdversarialBco/UW/Interfaces.lean); the measurability: AdversarialBco.UW.BLOW.measRecUW : MeasRecUW (AdversarialBco/UW/MeasRec.lean); (A3): AdversarialBco.UW.Eng.engineOfW (AdversarialBco/UW/EngMain.lean), through engineRecW (AdversarialBco/UW/EngBnd.lean)"
+    - source: "Proposition 3.18"
+      lean: "AdversarialBco.Unified.ProgO.progO_ok"
+      module: "AdversarialBco/Unified/ProgODrv.lean"
       status: proved
-      note: "the measurability: AdversarialBco.UW.BLOW.measRecUW : MeasRecUW (AdversarialBco/UW/MeasRec.lean); (A3): AdversarialBco.UW.Eng.engineOfW (AdversarialBco/UW/EngMain.lean), through engineRecW (AdversarialBco/UW/EngBnd.lean)"
-    - source: "Proposition 5.12"
-      lean: "AdversarialBco.UW.coupStepPropUW"
-      module: "AdversarialBco/UW/Coup.lean"
-      status: proved
-      note: "Step 2, the coupling of the dithers: AdversarialBco.UW.coupStepPropUW : CoupStepPropUW (AdversarialBco/UW/Coup.lean)"
-    - source: "Proposition 5.13"
+      note: "AdversarialBco.Unified.ProgO.progO_ok (AdversarialBco/Unified/ProgODrv.lean), from AdversarialBco.Uni.xtransferO (AdversarialBco/Unified/XTransO.lean) and the driver of AdversarialBco/Bit/Transfer/XDriver.lean (costP, costR)"
+    - source: "Proposition 3.19"
       lean: "AdversarialBco.Unified.BLO.BLOMachOK"
       module: "AdversarialBco/Unified/BLOSpec.lean"
       status: proved
       note: "BLOMachOK P C' k and BLOWLink (implW P C' k): AdversarialBco.UW.ProgW.theoremProgW (AdversarialBco/UW/ProgMachFinal.lean), with progSetupW, progRoundW and progTailW; the interior play: AdversarialBco.UW.BLOW.playIntUW (AdversarialBco/UW/ProgRec.lean)"
-    - source: "Lemma 5.14"
+    - source: "Lemma 3.20"
+      lean: "AdversarialBco.Unified.Asm.regMeasU"
+      module: "AdversarialBco/Unified/AsmMeas.lean"
+      status: proved
+      note: "AdversarialBco.Unified.Asm.regMeasU : RegMeasU (AdversarialBco/Unified/AsmMeas.lean)"
+    - source: "Lemma 4.1"
       lean: "AdversarialBco.UW.thrUW_holds"
       module: "AdversarialBco/UW/Thr.lean"
       status: proved
       note: "AdversarialBco.UW.thrUW_holds : ThrUW cThr with cThr = 10^21 (AdversarialBco/UW/Thr.lean)"
-    - source: "Lemma 6.1"
+    - source: "Lemma 4.2"
+      lean: "AdversarialBco.Conj1Poly.polytope_sub_ball"
+      module: "AdversarialBco/Conj1Poly/Geom.lean"
+      status: proved
+      note: "AdversarialBco.Conj1Poly.polytope_sub_ball (AdversarialBco/Conj1Poly/Geom.lean), from extreme_ker, clear_den, gram_det_ne_zero, cramer_int_bound and extreme_norm_le"
+    - source: "Theorem 4.3"
+      lean: "AdversarialBco.Bit.ApQ.frameQ_ball"
+      module: "AdversarialBco/Bit/ApQ/FrameB.lean"
+      status: proved
+      note: "the frame: AdversarialBco.Bit.ApQ.frameQ_ball, from frameQ_d1 and frameQ_d2 (AdversarialBco/Bit/ApQ/FrameB.lean), on the procedure frameQ of AdversarialBco/Bit/RoutQ.lean. The program: AdversarialBco.UniPoly.frameSpec_xframe : AdversarialBco.Bit.Transfer.BLM.FrameSpec xframe (10^8) 11 135 51 8 (AdversarialBco/Unified/PolyLP.lean, the statement in AdversarialBco/Bit/Transfer/XBLSetupCall.lean), with C = 10^8 and k = 11"
+    - source: "Lemma 5.1"
       lean: "AdversarialBco.Lower.dent_convexOn"
       module: "AdversarialBco/Conj1Lower/Dent.lean"
       status: proved
       note: "AdversarialBco.Lower.dent_convexOn, AdversarialBco.Lower.dent_nonneg, AdversarialBco.Lower.dent_le_bowl, AdversarialBco.Lower.dent_self, AdversarialBco.Lower.dent_lipschitz, AdversarialBco.Lower.dent_closed_form, AdversarialBco.Lower.devq_bounds, AdversarialBco.Lower.dent_tangent, AdversarialBco.Lower.hgen_le_two_k, AdversarialBco.Lower.hgen_tail (AdversarialBco/Conj1Lower/Dent.lean), on a real inner product space, with M = A*A for a bounded operator A"
-    - source: "Lemma 6.2"
+    - source: "Lemma 5.2"
       lean: "AdversarialBco.Lower.smul_clipM_le_one"
       module: "AdversarialBco/Conj1Lower/Frame.lean"
       status: proved
       note: "AdversarialBco.Lower.smul_clipM_le_one, AdversarialBco.Lower.norm_frameA_le, AdversarialBco.Lower.frameW_inv_le_clipM, AdversarialBco.Lower.clipM_le_two_frameW_inv, AdversarialBco.Lower.frameW_le_two_clipM_inv, AdversarialBco.Lower.dLive_le_DM, AdversarialBco.Lower.DM_le (AdversarialBco/Conj1Lower/Frame.lean)"
-    - source: "Algorithm 6.3"
+    - source: "Algorithm 5.3"
       lean: "AdversarialBco.Lower.Bayes.stratOf"
       module: "AdversarialBco/Conj1Lower/RuleS.lean"
       status: proved
       note: "AdversarialBco.Lower.Bayes.stratOf with the rule AdversarialBco.Lower.Bayes.ruleS (AdversarialBco/Conj1Lower/RuleS.lean)"
-    - source: "Lemma 6.4"
+    - source: "Lemma 5.4"
       lean: "AdversarialBco.Lower.Bayes.ruleS_meas"
       module: "AdversarialBco/Conj1Lower/RuleS.lean"
       status: proved
       note: "AdversarialBco.Lower.Bayes.ruleS_meas, AdversarialBco.Lower.Bayes.measurable_stratOf (AdversarialBco/Conj1Lower/RuleS.lean), AdversarialBco.Lower.Bayes.measurable_dens, AdversarialBco.Lower.Bayes.measurable_hist (AdversarialBco/Conj1Lower/Bayes.lean)"
-    - source: "Lemma 6.5"
+    - source: "Lemma 5.5"
       lean: "AdversarialBco.Lower.Top.stratOf_mem"
       module: "AdversarialBco/Conj1Lower/Top.lean"
       status: proved
       note: "AdversarialBco.Lower.Top.stratOf_mem, AdversarialBco.Lower.Top.regretAd_stratOf, AdversarialBco.Lower.Top.dentS_convexOn, AdversarialBco.Lower.Top.dentS_lipschitz, AdversarialBco.Lower.Top.dentS_nonneg, AdversarialBco.Lower.Top.dentS_le (AdversarialBco/Conj1Lower/Top.lean)"
-    - source: "Lemma 6.6"
+    - source: "Lemma 5.6"
       lean: "AdversarialBco.Lower.Bayes.post_disintegrates"
       module: "AdversarialBco/Conj1Lower/Bayes.lean"
       status: proved
       note: "AdversarialBco.Lower.Bayes.post_disintegrates (AdversarialBco/Conj1Lower/Bayes.lean), from AdversarialBco.Lower.Bayes.bayes_step (AdversarialBco/Conj1Lower/BayesRound.lean)"
-    - source: "Lemma 6.7"
+    - source: "Lemma 5.7"
       lean: "AdversarialBco.Lower.infoJ_chain"
       module: "AdversarialBco/Conj1Lower/Info.lean"
       status: proved
       note: "AdversarialBco.Lower.infoJ_chain, AdversarialBco.Lower.kl_round (AdversarialBco/Conj1Lower/Info.lean)"
-    - source: "Lemma 6.8"
+    - source: "Lemma 5.8"
       lean: "AdversarialBco.Lower.cells_floor"
       module: "AdversarialBco/Conj1Lower/CellsRound.lean"
       status: proved
       note: "AdversarialBco.Lower.cells_floor, AdversarialBco.Lower.cells_reg, AdversarialBco.Lower.cells_price (AdversarialBco/Conj1Lower/CellsRound.lean), from AdversarialBco.Lower.regular_closed, AdversarialBco.Lower.regular_dev, AdversarialBco.Lower.regular_half, AdversarialBco.Lower.gap_sq_regular, AdversarialBco.Lower.gap_sq_tail, AdversarialBco.Lower.gap_nontail (AdversarialBco/Conj1Lower/Cells.lean), with any operator in place of the square root of M and any real in place of DM, and cells_price with the square of T integrable on the tail, which holds for a law on the ball"
-    - source: "Lemma 6.9"
+    - source: "Lemma 5.9"
       lean: "AdversarialBco.Lower.ledger_identity"
       module: "AdversarialBco/Conj1Lower/Ledger.lean"
       status: proved
       note: "AdversarialBco.Lower.ledger_identity, AdversarialBco.Lower.ledger_round, AdversarialBco.Lower.pay_tail, AdversarialBco.Lower.pay_inner, AdversarialBco.Lower.pay_outer, AdversarialBco.Lower.ledger_game (AdversarialBco/Conj1Lower/Ledger.lean), AdversarialBco.Lower.cells_leak (AdversarialBco/Conj1Lower/CellsRound.lean)"
-    - source: "Lemma 6.10"
+    - source: "Lemma 5.10"
       lean: "AdversarialBco.Lower.count_b"
       module: "AdversarialBco/Conj1Lower/Info.lean"
       status: proved
       note: "AdversarialBco.Lower.count_b, AdversarialBco.Lower.count_game (AdversarialBco/Conj1Lower/Info.lean)"
-    - source: "Proposition 6.11"
+    - source: "Proposition 5.11"
       lean: "AdversarialBco.LowerDeltaQ.stopQ_prob"
       module: "AdversarialBco/LowerDeltaQ/Stop.lean"
       status: proved
       note: "AdversarialBco.LowerDeltaQ.stopQ_prob (AdversarialBco/LowerDeltaQ/Stop.lean), from stop_round_gen, stop_paymentQ, stop_countQ, stopQ_regret, crossQ_or_dead, prob_crossQ_ge, regG_ge_of_crossQ and mean_gapQ (same file), over AdversarialBco.Lower.Stop.stopped_ledger and stopped_count (AdversarialBco/Conj1Lower/Stop.lean)"
-    - source: "Proposition 6.12"
+    - source: "Proposition 5.12"
       lean: "AdversarialBco.Lower.ripeB_params"
       module: "AdversarialBco/Conj1Lower/Balance.lean"
       status: proved
       note: "AdversarialBco.Lower.ripeB_params, R1_ripe, chanB_ripe (AdversarialBco/Conj1Lower/Balance.lean), AdversarialBco.Lower.ripeK_params_ext, R2_ripe_Kext, log_x_ripe_ge_Kext, log_R0_le_ext (AdversarialBco/Lower/R0Ext.lean); AdversarialBco.LowerDeltaQ.pDQ, good_pDQ, count_pDQ, c1_pDQ, c2x_pDQ, thr_pDQ (AdversarialBco/LowerDeltaQ/Prob.lean), wStar_scaleQ, xCount_scaleQ, three_c1_le, c2x_idQ, thr_idQ (AdversarialBco/LowerDeltaQ/Arith.lean), with AdversarialBco.LowerDelta.chanBK_mono and ripe_Y0_ge (AdversarialBco/LowerDelta/Arith.lean)"
-    - source: "Theorem 6.13"
+    - source: "Theorem 5.13"
       lean: "AdversarialBco.LowerDeltaQ.lowerBodyProbDeltaQ_mid"
       module: "AdversarialBco/LowerDeltaQ/Prob.lean"
       status: proved
       note: "AdversarialBco.LowerDeltaQ.lowerBodyProbDeltaQ_mid (AdversarialBco/LowerDeltaQ/Prob.lean), from stopQ_prob (AdversarialBco/LowerDeltaQ/Stop.lean), count_pDQ, c1_pDQ, c2x_pDQ, thr_pDQ, thr_lowQ, log_le_four_rootQ, ledger_le_levelQ (AdversarialBco/LowerDeltaQ/Prob.lean) and fail_budgetQ (AdversarialBco/LowerDeltaQ/Arith.lean), with AdversarialBco.Lower.Stop.prob_regG_clamped (AdversarialBco/Conj1Lower/StopTop.lean), AdversarialBco.LowerDelta.derand_prob_mid_bdd (AdversarialBco/LowerDelta/Prob.lean) and AdversarialBco.UnifiedLower.Body.stratOf_mid (AdversarialBco/UnifiedLower/Body.lean)"
-    - source: "Lemma 6.14"
+    - source: "Lemma 5.14"
       lean: "AdversarialBco.Lower.isLearnerAd_push"
       module: "AdversarialBco/Lower/Aff.lean"
       status: proved
-      note: "AdversarialBco.Lower.isLearnerAd_push, pullStrat_mem_strats, pullStrat_mem_stratsLipL, regretAd_push (AdversarialBco/Lower/Aff.lean); AdversarialBco.UnifiedLower.Body.pullStrat_mem_mid and dist_le_of_ball_image (AdversarialBco/UnifiedLower/Body.lean)"
-    - source: "Lemma 6.15"
+      note: "AdversarialBco.Lower.isLearnerAd_push, pullStrat_mem_strats, regretAd_push (AdversarialBco/Lower/Aff.lean); the Lipschitz clause, AdversarialBco.UnifiedLower.Body.pullStrat_mem_mid, and dist_le_of_ball_image (AdversarialBco/UnifiedLower/Body.lean)"
+    - source: "Theorem 5.15"
+      lean: "AdversarialBco.Poly.pgThm"
+      module: "AdversarialBco/Poly/PgProcProof.lean"
+      status: proved
+      note: "AdversarialBco.Poly.pgThm (AdversarialBco/Poly/PgProcProof.lean), the statement PgThm of AdversarialBco/Poly/PgProc.lean"
+    - source: "Lemma 5.16"
       lean: "AdversarialBco.UnifiedLower.Body.exists_position"
       module: "AdversarialBco/UnifiedLower/Body.lean"
       status: proved
       note: "AdversarialBco.UnifiedLower.Body.exists_position, position_facts and posR_bounds (AdversarialBco/UnifiedLower/Body.lean), from AdversarialBco.Poly.pgThm"
-    - source: "Lemma 6.16"
-      lean: "AdversarialBco.UnifiedLower.Prog.progLearner_isLearner"
-      module: "AdversarialBco/UnifiedLower/Prog.lean"
-      status: proved
-      note: "AdversarialBco.UnifiedLower.Prog.progLearner_isLearner, closedLoop_cl, noisyAdv_cl, regretU_cl and playedO_closed (AdversarialBco/UnifiedLower/Prog.lean), on the run facts of AdversarialBco/Unified/RunFacts.lean"
-    - source: "Algorithm 6.17"
+    - source: "Algorithm 5.17"
       lean: "AdversarialBco.Grow.stratG"
       module: "AdversarialBco/Grow/Prob.lean"
       status: proved
       note: "AdversarialBco.Grow.stratG (AdversarialBco/Grow/Prob.lean), with the dent dentG and the bowl bowlG (AdversarialBco/Grow/Price.lean) and the vertex law tipLaw (AdversarialBco/Grow/Tip.lean)"
-    - source: "Lemma 6.18"
+    - source: "Lemma 5.18"
       lean: "AdversarialBco.Grow.CellsOK"
       module: "AdversarialBco/Grow/Price.lean"
       status: proved
       note: "AdversarialBco.Grow.CellsOK and restSet_tipLaw (AdversarialBco/Grow/Price.lean, Tip.lean), with tipLaw_outer_inner, not_ripe_tipLaw, tail_mass_le, tail_moment_le, mgf_tipLaw_le (AdversarialBco/Grow/Tip.lean); (i) price_floor, (ii) price_gap, (iii) gap_le_sphere (AdversarialBco/Grow/Price.lean); the conditions at k = 3 ln d: cellsOK_kG (AdversarialBco/Grow/Arith.lean)"
-    - source: "Lemma 6.19"
+    - source: "Lemma 5.19"
       lean: "AdversarialBco.Grow.measure_ge_shift"
       module: "AdversarialBco/Grow/Shift.lean"
       status: proved
       note: "AdversarialBco.Grow.measure_ge_shift, from lintegral_shiftAll, integral_noiseSum_sq, lintegral_exp_neg_ge and integral_abs_le_sqrt (AdversarialBco/Grow/Shift.lean)"
-    - source: "Proposition 6.20"
-      lean: "AdversarialBco.Grow.growBody_mid"
-      module: "AdversarialBco/Grow/Prob.lean"
+    - source: "Proposition 5.20"
+      lean: "AdversarialBco.V25.growBody_mid_stratG"
+      module: "AdversarialBco/V25/Grow.lean"
       status: proved
-      note: "AdversarialBco.Grow.growBody_mid (AdversarialBco/Grow/Prob.lean) at the parameters pG d n l, the budget bG l = 4l/5, the margin 1/5 and the clamp ellB n, with routeG_pG (AdversarialBco/Grow/Arith.lean); through prob_shift_ge, stratG_mid, regretAd_stratG (Prob.lean), budget_mG, regGG_shift_ge, abs_mG_le_sphere (Game.lean), stop_mass_ge, prob_stopS_lt (Cheb.lean) and AdversarialBco.Lower.Top.exists_good_point"
-    - source: "Lemma 6.21"
+      note: "AdversarialBco.V25.growBody_mid_stratG (AdversarialBco/V25/Grow.lean), with the static strategy of the proof named, at the parameters pG d n l, the budget bG l = 4l/5, the margin 1/5 and the clamp ellB n, with routeG_pG (AdversarialBco/Grow/Arith.lean); through prob_shift_ge, stratG_mid, regretAd_stratG (Prob.lean), budget_mG, regGG_shift_ge, abs_mG_le_sphere (Game.lean), stop_mass_ge, prob_stopS_lt (Cheb.lean) and AdversarialBco.Lower.Top.exists_good_point"
+    - source: "Lemma 5.21"
       lean: "AdversarialBco.Grow.routeG_pG"
       module: "AdversarialBco/Grow/Arith.lean"
       status: proved
       note: "AdversarialBco.Grow.routeG_pG, cellsOK_kG, gamG_ge, gG_mul_le, budget_pG, wG_le, lipG_le, cheb_fail_le, clamp_fail_le, qZero_ge, delta_lt, target_le (AdversarialBco/Grow/Arith.lean)"
+    - source: "Lemma 5.22"
+      lean: "AdversarialBco.UnifiedLower.Prog.progLearner_isLearner"
+      module: "AdversarialBco/UnifiedLower/Prog.lean"
+      status: proved
+      note: "AdversarialBco.UnifiedLower.Prog.progLearner_isLearner, closedLoop_cl, noisyAdv_cl, regretU_cl and playedO_closed (AdversarialBco/UnifiedLower/Prog.lean), on the run facts of AdversarialBco/Unified/RunFacts.lean"
     - source: "Lemma B.1"
       lean: "AdversarialBco.Poly.lemmaR1i"
       module: "AdversarialBco/Poly/Df2R1Proof.lean"
@@ -700,85 +668,95 @@ alignment:
       status: proved
       note: "AdversarialBco.Poly.lemmaUBPrime_holds (AdversarialBco/Poly/Df2PlayProof.lean), the statement LemmaUBPrime of AdversarialBco/Poly/Df2.lean"
     - source: "Proposition B.3"
-      lean: "AdversarialBco.Poly.SIF.df2SIFacts_holds"
+      lean: "AdversarialBco.Poly.SIF.df2SIAt_holds"
       module: "AdversarialBco/Poly/Df2SIFactsProof.lean"
       status: proved
-      note: "AdversarialBco.Poly.SIF.df2SIFacts_holds (AdversarialBco/Poly/Df2SIFactsProof.lean), the statement Df2SIFacts of AdversarialBco/Poly/Df2Layer2.lean"
+      note: "AdversarialBco.Poly.SIF.df2SIAt_holds (AdversarialBco/Poly/Df2SIFactsProof.lean) under the conditions SIF.ParOK, the statement Df2SIAt of AdversarialBco/Poly/Df2Layer2.lean; at the floor of Theorem upper: AdversarialBco.UW.sifactsUW with parOK_parW (AdversarialBco/UW/SIFacts.lean)"
     - source: "Lemma B.4"
-      lean: "AdversarialBco.Poly.df2EvBudgetsAdV"
-      module: "AdversarialBco/Poly/Df2EvAdV.lean"
+      lean: "AdversarialBco.UW.evGPropUW"
+      module: "AdversarialBco/UW/EvG.lean"
       status: proved
-      note: "AdversarialBco.Poly.df2EvBudgetsAdV (AdversarialBco/Poly/Df2EvAdV.lean), on the events EvG, EvY, EvLQ, EvSDF and EvDQ of AdversarialBco/Poly/Df2Layer2.lean"
+      note: "(a) AdversarialBco.UW.evGPropUW (AdversarialBco/UW/EvG.lean); (b) evYPropUW_of (EvY.lean); (c), (d), (e) evLQPropUW_of, evSDFPropUW_of, evDQPropUW_of (EvCLQ.lean, EvDSDF.lean, EvEDQ.lean), on SIFactsUW, RowsUW and EvNeedsUW; the statements EvGPropUW to EvDQPropUW of AdversarialBco/UW/EvIface.lean on the setting UWOnSetE, the events EvGW, EvYW, EvLQW, EvSDFW and EvDQW of AdversarialBco/UW/Defs.lean"
     - source: "Lemma B.5"
+      lean: "AdversarialBco.UW.obsW_sure"
+      module: "AdversarialBco/UW/Interfaces.lean"
+      status: proved
+      note: "(i): obsW_sure (AdversarialBco/UW/Interfaces.lean) and the first bound of (iv) AdversarialBco.UW.condBiasW : CondBiasW, from cond_bias_w (AdversarialBco/UW/WrapBias.lean); (ii) to (iv): AdversarialBco.UW.SKp.cond_bset, cond_pow_four and bias_round (AdversarialBco/UW/SKpCond.lean), in a round of the epoch AdversarialBco.UW.biasE (AdversarialBco/UW/SKpRound.lean), the constant 52 of lvBias (AdversarialBco/UW/EvCNeeds.lean); (v): lq_d4E (AdversarialBco/UW/EvCLQ.lean) and phiHE_d4E (AdversarialBco/UW/EvEDQ.lean) at the level lvQ"
+    - source: "Lemma B.6"
+      lean: "AdversarialBco.UW.condIncrW"
+      module: "AdversarialBco/UW/WrapIncr.lean"
+      status: proved
+      note: "(i) AdversarialBco.UW.condIncrW : CondIncrW, from cond_incr_w; (ii) AdversarialBco.UW.lemmaUSetW : LemmaUSetW, from lemmaU_setW (AdversarialBco/UW/WrapIncr.lean)"
+    - source: "Lemma B.7"
       lean: "AdversarialBco.Poly.lemmaDFI_holds"
       module: "AdversarialBco/Poly/Df2DetProof.lean"
       status: proved
       note: "AdversarialBco.Poly.lemmaDFI_holds (AdversarialBco/Poly/Df2DetProof.lean), the statement LemmaDFI of AdversarialBco/Poly/Df2.lean"
-    - source: "Lemma B.6"
+    - source: "Lemma B.8"
       lean: "AdversarialBco.Poly.lemmaMON_holds"
       module: "AdversarialBco/Poly/Df2DetProof.lean"
       status: proved
       note: "AdversarialBco.Poly.lemmaMON_holds (AdversarialBco/Poly/Df2DetProof.lean), the statement LemmaMON of AdversarialBco/Poly/Df2.lean"
-    - source: "Proposition B.7"
+    - source: "Proposition B.9"
       lean: "AdversarialBco.Poly.propINC2_holds"
       module: "AdversarialBco/Poly/Df2DetProof.lean"
       status: proved
       note: "AdversarialBco.Poly.propINC2_holds (AdversarialBco/Poly/Df2DetProof.lean), the statement PropINC2 of AdversarialBco/Poly/Df2.lean"
-    - source: "Lemma B.8"
-      lean: "AdversarialBco.Poly.SIF.df2SIFacts_holds"
-      module: "AdversarialBco/Poly/Df2SIFactsProof.lean"
+    - source: "Lemma B.10"
+      lean: "AdversarialBco.UW.DetHypW.sand_i"
+      module: "AdversarialBco/UW/DetSand.lean"
       status: proved
-      note: "the last two clauses of Df2SIFacts (AdversarialBco/Poly/Df2Layer2.lean), proved in AdversarialBco.Poly.SIF.df2SIFacts_holds (AdversarialBco/Poly/Df2SIFactsProof.lean); the sums in AdversarialBco/Poly/Df2DetSand.lean"
-    - source: "Lemma B.9"
+      note: "AdversarialBco.UW.DetHypW.sand_i and sand_ii (AdversarialBco/UW/DetSand.lean), used by AdversarialBco.UW.DetHypW.epoch_ok (AdversarialBco/UW/DetW.lean) in the proof of AdversarialBco.UW.detOf"
+    - source: "Lemma B.11"
       lean: "AdversarialBco.Poly.lemmaD2_holds"
       module: "AdversarialBco/Poly/Df2DetProof.lean"
       status: proved
       note: "AdversarialBco.Poly.lemmaD2_holds (AdversarialBco/Poly/Df2DetProof.lean), the statement LemmaD2 of AdversarialBco/Poly/Df2.lean"
-    - source: "Lemma B.10"
+    - source: "Lemma B.12"
       lean: "AdversarialBco.UW.DetHypW.c3_tau"
       module: "AdversarialBco/UW/DetRound.lean"
       status: proved
-      note: "c3_tau and aq (AdversarialBco/Poly/Df2DetRound.lean)"
-    - source: "Lemma B.11"
+      note: "AdversarialBco.UW.DetHypW.c3_tau and aq (AdversarialBco/UW/DetRound.lean)"
+    - source: "Lemma B.13"
       lean: "AdversarialBco.Poly.Layer2.ld_core"
       module: "AdversarialBco/Poly/Df2DetTools.lean"
       status: proved
-      note: "ld_core (AdversarialBco/Poly/Df2DetTools.lean); in the epoch ld_sum and trace_sum (AdversarialBco/Poly/Df2DetW1.lean)"
-    - source: "Lemma B.12"
+      note: "AdversarialBco.Poly.Layer2.ld_core (AdversarialBco/Poly/Df2DetTools.lean); in the epoch AdversarialBco.UW.DetHypW.ld_sum and trace_sum (AdversarialBco/UW/DetW1.lean)"
+    - source: "Lemma B.14"
       lean: "AdversarialBco.Poly.lemmaONS2Core_holds"
       module: "AdversarialBco/Poly/Df2DetProof.lean"
       status: proved
       note: "AdversarialBco.Poly.lemmaONS2Core_holds (AdversarialBco/Poly/Df2DetProof.lean), the statement LemmaONS2Core of AdversarialBco/Poly/Df2.lean"
-    - source: "Lemma B.13"
+    - source: "Lemma B.15"
       lean: "AdversarialBco.Poly.lemmaW"
       module: "AdversarialBco/Poly/WrapperProof.lean"
       status: proved
       note: "AdversarialBco.Poly.lemmaW (AdversarialBco/Poly/WrapperProof.lean), the statement LemmaW of AdversarialBco/Poly/Wrapper.lean"
-    - source: "Lemma B.14"
-      lean: "AdversarialBco.Poly.df2RowsHold"
-      module: "AdversarialBco/Poly/Df2RowsProof.lean"
+    - source: "Lemma B.16"
+      lean: "AdversarialBco.UW.rowsUW"
+      module: "AdversarialBco/UW/RowsUW.lean"
       status: proved
-      note: "AdversarialBco.Poly.df2RowsHold (AdversarialBco/Poly/Df2RowsProof.lean), the statement Df2RowsHold over the structure Df2Rows of AdversarialBco/Poly/Df2Layer2.lean"
-    - source: "Lemma B.15"
+      note: "the display and (i) to (ix): AdversarialBco.UW.rowsUW : RowsUW (AdversarialBco/UW/RowsUW.lean, with Rows.lean and RowsW.lean); the bounds of the guards AdversarialBco.UW.RegimeW.gM, gS, gZ and gW (AdversarialBco/UW/DetUW.lean); (x): AdversarialBco.UW.evNeedsUW : EvNeedsUW (AdversarialBco/UW/RowsEvNeeds.lean)"
+    - source: "Lemma B.17"
       lean: "AdversarialBco.Poly.Layer2.ib_geo"
       module: "AdversarialBco/Poly/Df2DetTools.lean"
       status: proved
       note: "ib_geo (AdversarialBco/Poly/Df2DetTools.lean)"
-    - source: "Lemma B.16"
-      lean: "AdversarialBco.Poly.DetHyp.ib2_level"
-      module: "AdversarialBco/Poly/Df2DetAcc.lean"
+    - source: "Lemma B.18"
+      lean: "AdversarialBco.UW.DetHypW.ib2_level"
+      module: "AdversarialBco/UW/DetAcc.lean"
       status: proved
-      note: "ib2_level and ib2 (AdversarialBco/Poly/Df2DetAcc.lean), grad_le (AdversarialBco/Poly/Df2DetGuard.lean)"
-    - source: "Lemma B.17"
+      note: "AdversarialBco.UW.DetHypW.ib2_level and ib2 (AdversarialBco/UW/DetAcc.lean), grad_le (AdversarialBco/UW/DetGuard.lean)"
+    - source: "Lemma B.19"
       lean: "AdversarialBco.Poly.lemmaZCore_holds"
       module: "AdversarialBco/Poly/Df2DetProof.lean"
       status: proved
-      note: "AdversarialBco.Poly.lemmaZCore_holds and AdversarialBco.Poly.df2RowZ_holds (AdversarialBco/Poly/Df2DetProof.lean), the statements LemmaZCore and Df2RowZ of AdversarialBco/Poly/Df2.lean"
-    - source: "Proposition B.18"
-      lean: "AdversarialBco.Bit.Cpl.df2DetF_holds"
-      module: "AdversarialBco/Bit/ShadowDet.lean"
+      note: "AdversarialBco.Poly.lemmaZCore_holds (AdversarialBco/Poly/Df2DetProof.lean), the statement LemmaZCore of AdversarialBco/Poly/Df2.lean; in the epoch AdversarialBco.UW.DetHypW.not_gdZ (AdversarialBco/UW/DetGuard.lean)"
+    - source: "Proposition B.20"
+      lean: "AdversarialBco.UW.detOf"
+      module: "AdversarialBco/UW/DetUW.lean"
       status: proved
-      note: "AdversarialBco.Bit.Cpl.df2DetF_holds (AdversarialBco/Bit/ShadowDet.lean), used on the run record by AdversarialBco.Bit.Cpl.Run.epochOK_of_good (AdversarialBco/Bit/ShadowWDet.lean); from AdversarialBco.Poly.df2LayerOne_holds, lemmaW, SIF.df2SIFacts_holds and df2RowsHold"
+      note: "AdversarialBco.UW.detOf rowsUW sifactsUW : DetUW, detOf : RowsUW -> SIFactsUW -> DetUW (AdversarialBco/UW/DetUW.lean), through detHypW_of and AdversarialBco.UW.DetHypW.epoch_ok (AdversarialBco/UW/DetW.lean); from AdversarialBco.Poly.df2LayerOne_holds and lemmaW"
     - source: "Lemma C.1"
       lean: "AdversarialBco.Poly.LeanAp.fd_exact"
       module: "AdversarialBco/Poly/Df2OracleProof.lean"
@@ -830,30 +808,30 @@ alignment:
       status: proved
       note: "AdversarialBco.Poly.pgMin_exists (AdversarialBco/Poly/PgProcProof.lean), with lemmaLSym (AdversarialBco/Poly/PgLemmasProof.lean)"
     - source: "Lemma D.5"
-      lean: "AdversarialBco.Bit.triCore"
-      module: "AdversarialBco/Bit/TriCore.lean"
+      lean: "AdversarialBco.Bit.sp_tri_min"
+      module: "AdversarialBco/Bit/SelfPos.lean"
       status: proved
-      note: "the box and its conditions in AdversarialBco.Bit.triCore (AdversarialBco/Bit/TriCore.lean)"
+      note: "AdversarialBco.Bit.sp_tri_min (AdversarialBco/Bit/SelfPos.lean)"
     - source: "Lemma D.6"
-      lean: "AdversarialBco.Bit.tri_subgrad"
-      module: "AdversarialBco/Bit/TriLeaves.lean"
+      lean: "AdversarialBco.UniPos.tri_subgrad_sep0"
+      module: "AdversarialBco/Unified/PosCore.lean"
       status: proved
-      note: "AdversarialBco.Bit.tri_subgrad, tri_V_bound and triU_spec (AdversarialBco/Bit/TriLeaves.lean)"
+      note: "AdversarialBco.UniPos.tri_subgrad_sep0, tri_z_sub_le, sep0_norm_le and tri_V_bound_G (AdversarialBco/Unified/PosCore.lean), on AdversarialBco.Bit.tri_subgrad (AdversarialBco/Bit/TriLeaves.lean)"
     - source: "Lemma D.7"
-      lean: "AdversarialBco.Bit.hpSgd"
-      module: "AdversarialBco/Bit/HpSgd.lean"
+      lean: "AdversarialBco.UniPos.hpSgdTau"
+      module: "AdversarialBco/Unified/PosSgd.lean"
       status: proved
-      note: "AdversarialBco.Bit.hpSgd (AdversarialBco/Bit/HpSgd.lean), from sgdPathwise (AdversarialBco/Poly/PgLemmasProof.lean) and azumaHoeffding (AdversarialBco/Poly/Df2AzumaProof.lean)"
+      note: "AdversarialBco.UniPos.hpSgdTau, with hp_step_tau and hp_jensen_tau (AdversarialBco/Unified/PosSgd.lean), from sgdPathwise (AdversarialBco/Poly/PgLemmasProof.lean) and azumaHoeffding (AdversarialBco/Poly/Df2AzumaProof.lean)"
     - source: "Lemma D.8"
       lean: "AdversarialBco.Bit.tri_par_box"
       module: "AdversarialBco/Bit/TriSamp.lean"
       status: proved
-      note: "AdversarialBco.Bit.tri_par_box, tri_par_Gu and tri_par_row (AdversarialBco/Bit/TriSamp.lean), with pg_par_exists and tri_elo_le"
+      note: "AdversarialBco.Bit.tri_par_box (AdversarialBco/Bit/TriSamp.lean), with pg_par_exists and tri_elo_le; AdversarialBco.UniPos.tri_par_row_tau, tri_par_GuT and tri_par_tau (AdversarialBco/Unified/PosRow.lean)"
     - source: "Theorem D.9"
-      lean: "AdversarialBco.Bit.triCoreRows"
-      module: "AdversarialBco/Bit/TriStage.lean"
+      lean: "AdversarialBco.UniPos.triCoreStageT"
+      module: "AdversarialBco/Unified/PosStage.lean"
       status: proved
-      note: "AdversarialBco.Bit.triCoreRows (AdversarialBco/Bit/TriStage.lean), from triCore (AdversarialBco/Bit/TriCore.lean)"
+      note: "AdversarialBco.UniPos.triCoreStageT (AdversarialBco/Unified/PosStage.lean), from triCoreTau (AdversarialBco/Unified/PosCore.lean) and hpSgdTau (AdversarialBco/Unified/PosSgd.lean)"
     - source: "Lemma E.1"
       lean: "AdversarialBco.Bit.pb_abs_posDef"
       module: "AdversarialBco/Bit/ProjBit.lean"
@@ -875,67 +853,62 @@ alignment:
       status: proved
       note: "(a): AdversarialBco.Bit.ApQ.rowPass_iff (AdversarialBco/Bit/ApQ/FrameB.lean) on the procedure frameQ of AdversarialBco/Bit/RoutQ.lean; (b): AdversarialBco.Bit.ApQ.frEll_spec and frLoop_main (AdversarialBco/Bit/ApQ/FrameB.lean) with ellUpd_step (AdversarialBco/Bit/ApQ/Step.lean)"
     - source: "Lemma E.5"
-      lean: "AdversarialBco.Unified.BudK.encOKK"
-      module: "AdversarialBco/Unified/BudA.lean"
+      lean: "AdversarialBco.UW.BudW.encOKW"
+      module: "AdversarialBco/UW/BudEncOK.lean"
       status: proved
-      note: "AdversarialBco.Unified.BudK.encOKK (AdversarialBco/Unified/BudA.lean), through encR_ok (AdversarialBco/Unified/BudEnc.lean), on the relative errors of AdversarialBco/Unified/BudEncMaj.lean"
+      note: "AdversarialBco.UW.BudW.encOKW : RegimeW -> EncOKW (AdversarialBco/UW/BudEncOK.lean), through encR_okW (AdversarialBco/UW/BudEncW.lean)"
     - source: "Algorithm E.6"
-      lean: "AdversarialBco.Unified.BLO.parO"
-      module: "AdversarialBco/Unified/BLOSpec.lean"
+      lean: "AdversarialBco.UW.BLOW.parOW"
+      module: "AdversarialBco/UW/ProgPure.lean"
       status: proved
-      note: "BL-O as a function of the input, the oracle, the losses, the noises and the coins: AdversarialBco.Unified.BLO.parO, posO, cfgO, crossOK, mode0O, gaugeP, ptO, playPtO, callO, apO, stepO, trajO, modeO, playO and readO, with the layout K0O, DO, DO' and drawO (AdversarialBco/Unified/BLOSpec.lean)"
+      note: "BL-O as a function of the input, the oracle, the losses, the noises and the coins: AdversarialBco.UW.BLOW.parOW with uOW, b0OW, y0OW and iotaOW, cfgOW, stepOW and trajOW (AdversarialBco/UW/ProgPure.lean), over AdversarialBco.Unified.BLO.parO, posO, cfgO, crossOK, mode0O, gaugeP, ptO, playPtO, callO, apO, stepO, trajO, modeO, playO and readO, with the layout K0O, DO, DO' and drawO (AdversarialBco/Unified/BLOSpec.lean)"
     - source: "Lemma E.7"
-      lean: "AdversarialBco.Unified.Asm.bitsRecO"
-      module: "AdversarialBco/Unified/AsmBits.lean"
+      lean: "AdversarialBco.UW.bitsRecUW"
+      module: "AdversarialBco/UW/Rec.lean"
       status: proved
-      note: "AdversarialBco.Unified.Asm.bitsRecO : BitsRecO (AdversarialBco/Unified/AsmBits.lean), with drawO_eq_beta, ebitsO_compl_subset, ebitsO_bad and noClipO_bad; on AdversarialBco.Bit.boxMuller_pair (AdversarialBco/Bit/BoxMuller.lean) and gsSpec_err (AdversarialBco/Bit/GsSpec.lean)"
+      note: "AdversarialBco.UW.bitsRecUW : BitsRecUW (AdversarialBco/UW/Rec.lean), on AdversarialBco.Bit.boxMuller_pair (AdversarialBco/Bit/BoxMuller.lean) and gsSpec_err (AdversarialBco/Bit/GsSpec.lean)"
     - source: "Lemma E.8"
-      lean: "AdversarialBco.Bit.Cpl.tau_or_fire"
-      module: "AdversarialBco/Bit/ShadowHor.lean"
+      lean: "AdversarialBco.UW.DetHypW.tau_or_fireW"
+      module: "AdversarialBco/UW/EngVE.lean"
       status: proved
-      note: "AdversarialBco.Bit.Cpl.tau_or_fire for (a); tau_mono, evG_mono, evY_mono, evLQ_mono, evSDF_mono, evDQ_mono and detBase_mono for (b); hor_step for (c) (AdversarialBco/Bit/ShadowHor.lean), the facts of a round: AdversarialBco.Poly.DetHyp.mode_run, not_gdA, not_gdT, not_gdZ, not_gdW, accT_le, Pn_le, grad_le, ib2_level, ib2, accM, cont_tau"
+      note: "AdversarialBco.UW.DetHypW.tau_or_fireW for (a); AdversarialBco.Bit.Cpl.tau_mono, detBase_mono and AdversarialBco.UW.evGW_mono for (b); AdversarialBco.UW.DetHypW.hor_stepW for (c) (AdversarialBco/UW/EngVE.lean); the facts of a round: AdversarialBco.UW.DetHypW.mode_run, not_gdA, not_gdT, not_gdZ, not_gdW, accT_le, Pn_le, grad_le, ib2_level, ib2, accM, cont_tau"
     - source: "Lemma E.9"
       lean: "AdversarialBco.Bit.BLP.RC.track_step"
       module: "AdversarialBco/Bit/BLRoundBasic.lean"
       status: proved
-      note: "AdversarialBco.Bit.BLP.RC.track_step and track_norm for one round, hTr_step for the iteration (AdversarialBco/Bit/BLRoundBasic.lean), applied to the pair of BL in RC.RCHyp.trackA and RC.RCHyp.trackB (AdversarialBco/Bit/BLRoundC1.lean)"
+      note: "AdversarialBco.Bit.BLP.RC.track_step and track_norm for one round, hTr_step for the iteration (AdversarialBco/Bit/BLRoundBasic.lean)"
     - source: "Lemma E.10"
       lean: "AdversarialBco.Bit.BLP.RC.selT_spec"
       module: "AdversarialBco/Bit/BLRoundC2Alg.lean"
       status: proved
-      note: "AdversarialBco.Bit.BLP.RC.selT_spec (AdversarialBco/Bit/BLRoundC2Alg.lean) for the selection AdversarialBco.Bit.BLP.selT (AdversarialBco/Bit/BLRun.lean), AdversarialBco.Bit.BLP.selT_meas (AdversarialBco/Bit/BLRecMeas.lean); at the test of BL: RC.RCHyp.sel (AdversarialBco/Bit/BLRoundC2.lean)"
+      note: "AdversarialBco.Bit.BLP.RC.selT_spec (AdversarialBco/Bit/BLRoundC2Alg.lean) for the selection AdversarialBco.Bit.BLP.selT (AdversarialBco/Bit/BLRun.lean), AdversarialBco.Bit.BLP.selT_meas (AdversarialBco/Bit/BLRecMeas.lean)"
     - source: "Lemma E.11"
       lean: "AdversarialBco.Bit.BLP.RC.gap_map"
       module: "AdversarialBco/Bit/BLRoundC2Alg.lean"
       status: proved
-      note: "AdversarialBco.Bit.BLP.RC.gap_map and gap_ball (AdversarialBco/Bit/BLRoundC2Alg.lean); at the regions of BL: RC.RCHyp.gapT and RC.RCHyp.gapM (AdversarialBco/Bit/BLRoundC2.lean)"
+      note: "AdversarialBco.Bit.BLP.RC.gap_map and gap_ball (AdversarialBco/Bit/BLRoundC2Alg.lean)"
     - source: "Lemma E.12"
-      lean: "AdversarialBco.Bit.BLP.RC.RCHyp.mcall_eq"
-      module: "AdversarialBco/Bit/BLRoundC2.lean"
+      lean: "AdversarialBco.Bit.BLP.RC.ellF_lip"
+      module: "AdversarialBco/Bit/BLRoundC2Alg.lean"
       status: proved
-      note: "inside AdversarialBco.Bit.BLP.RC.RCHyp.mcall_eq (AdversarialBco/Bit/BLRoundC2.lean), with ellF_lip and ellF_err (AdversarialBco/Bit/BLRoundC2Alg.lean)"
+      note: "AdversarialBco.Bit.BLP.RC.ellF_lip and ellF_err (AdversarialBco/Bit/BLRoundC2Alg.lean), inside the piece C2 of BL-O, AdversarialBco.UW.Eng.c2OW (AdversarialBco/UW/EngC2d.lean)"
     - source: "Lemma E.13"
-      lean: "AdversarialBco.Unified.Eng.roundCO"
-      module: "AdversarialBco/Unified/EngC2d.lean"
+      lean: "AdversarialBco.Bit.BLP.EngL.pt_eps"
+      module: "AdversarialBco/Bit/BLEngLeaves.lean"
       status: proved
-      note: "for BL-O: AdversarialBco.Unified.Eng.roundCO and c1O, c2O (pieces C1, C2; AdversarialBco/Unified/EngC1b.lean, EngC2d.lean), AdversarialBco.Unified.EngC.playCO (EngPlay.lean) and roundBndO (piece D, EngBnd.lean), on the record identities of EngRec.lean"
+      note: "E17 for BL-O: AdversarialBco.Bit.BLP.EngL.pt_eps, ext_eps and mpar_le (AdversarialBco/Bit/BLEngLeaves.lean); for BL-O: AdversarialBco.UW.Eng.roundCOW_of with c1OW and c2OW (pieces C1, C2), AdversarialBco.UW.Eng.PlayCOW and roundBndOW (piece D), under the hypotheses RCHypOW (AdversarialBco/UW/EngDefs.lean, EngC1b.lean, EngC2d.lean, EngBnd.lean)"
     - source: "Theorem E.14"
-      lean: "AdversarialBco.Unified.BudK.budAK"
-      module: "AdversarialBco/Unified/BudA.lean"
+      lean: "AdversarialBco.UW.BudW.budW"
+      module: "AdversarialBco/UW/BudA.lean"
       status: proved
-      note: "AdversarialBco.Unified.BudK.budAK and AdversarialBco.Unified.BudK.budO (AdversarialBco/Unified/BudA.lean), the fields of AdversarialBco.Unified.BudK.BudOK (AdversarialBco/Unified/BudDefs.lean); the regime: reg_okK (AdversarialBco/Unified/BudInst.lean); the majorants: Reg.OK.band_bd, Reg.OK.S_bd, Reg.OK.kapO_bd, Reg.OK.S_le, Reg.OK.bits_k, Reg.OK.kap_k, Reg.OK.regO_le (AdversarialBco/Unified/BudMajO.lean) and their copy for BL-O of the v2.2 majorants, AdversarialBco/Unified/BudMaj.lean"
-    - source: "Lemma F.1"
-      lean: "AdversarialBco.Conj1Arith.clampNS_bounds"
-      module: "AdversarialBco/Conj1Arith/ClampNS.lean"
+      note: "AdversarialBco.UW.BudW.budW (AdversarialBco/UW/BudA.lean) and reg_okW (AdversarialBco/UW/BudInst.lean); DOM-W: AdversarialBco.UW.domW : DomW (AdversarialBco/UW/BudDom.lean), read by the engine AdversarialBco.UW.Eng.engineOfW : DomW -> EngineRecUW (AdversarialBco/UW/EngMain.lean)"
+    - source: "Lemma G.1"
+      lean: "AdversarialBco.Poly.sgdExpect"
+      module: "AdversarialBco/Poly/PgProbProof.lean"
       status: proved
-      note: "AdversarialBco.Conj1Arith.clampNS_bounds, clampNS_near and clampNS_meas (AdversarialBco/Conj1Arith/ClampNS.lean), the fields of ClampRoutine of AdversarialBco/Conj1Arith/Clamp.lean"
-    - source: "Lemma F.2"
-      lean: "AdversarialBco.Conj1Arith.sgdExpectE"
-      module: "AdversarialBco/Conj1Arith/SgdE.lean"
+      note: "AdversarialBco.Poly.sgdExpect : SgdExpect (AdversarialBco/Poly/PgProbProof.lean), the statement SgdExpect of AdversarialBco/Poly/PgProb.lean"
+    - source: "Theorem G.2"
+      lean: "AdversarialBco.Poly.pgCoreThm_of"
+      module: "AdversarialBco/Poly/PgProcProof.lean"
       status: proved
-      note: "AdversarialBco.Conj1Arith.sgdExpectE : SgdExpectE (AdversarialBco/Conj1Arith/SgdE.lean)"
-    - source: "Theorem F.3"
-      lean: "AdversarialBco.Conj1Arith.pgCoreThmN"
-      module: "AdversarialBco/Conj1Arith/ProcCore.lean"
-      status: proved
-      note: "AdversarialBco.Conj1Arith.pgCoreThmN (AdversarialBco/Conj1Arith/ProcCore.lean) at clampNSRoutine, the statement PgCoreThmN of AdversarialBco/Conj1Arith/Proc.lean"
+      note: "AdversarialBco.Poly.pgCoreThm_of, with pgCoreHyps_of, through AdversarialBco.Poly.pgCoreThm_pgThm_of applied to chebAvg, sgdExpect, majorityHoeffding, roundsSomeHit and roundsAllMiss, which proves the hypotheses (AdversarialBco/Poly/PgProcProof.lean; those five in AdversarialBco/Poly/PgProbProof.lean), the statement PgCoreThm of AdversarialBco/Poly/PgProc.lean"

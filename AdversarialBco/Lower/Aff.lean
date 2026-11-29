@@ -50,12 +50,6 @@ noncomputable def pushLearner {Ω : Type} (T : E d ≃ᵃ[ℝ] E d) (pol : Learn
 def pullStrat (T : E d ≃ᵃ[ℝ] E d) (σ : Strategy d) : Strategy d :=
   fun t x o z => σ t (fun i => T (x i)) o (T z)
 
-/-- The strategies of `Strats K n` whose losses read the past points only and are `L`-Lipschitz on `K`. -/
-def StratsLipL (K : Set (E d)) (n : ℕ) (L : ℝ) : Set (Strategy d) :=
-  {σ | σ ∈ Strats K n ∧
-    ∀ t < n, ∀ (x : Fin t → E d) (o o' : Fin t → ℝ), σ t x o = σ t x o' ∧
-      ∀ y ∈ K, ∀ z ∈ K, |σ t x o y - σ t x o z| ≤ L * dist y z}
-
 /-! ## Learners and strategies -/
 
 theorem aff_measurable (T : E d ≃ᵃ[ℝ] E d) : Measurable (T : E d → E d) :=
@@ -87,20 +81,6 @@ theorem pullStrat_mem_strats (T : E d ≃ᵃ[ℝ] E d) {K : Set (E d)} {n : ℕ}
       (measurable_pi_iff.2 fun i => hT.comp ((measurable_pi_apply i).comp measurable_fst)).prodMk
         measurable_snd
     exact ((hσ t ht).2 (T y) ⟨y, hy, rfl⟩).comp hg
-
-/-- Lemma AFF (2) and (4): reading the past points only is kept, and the Lipschitz constant is multiplied by that of
-`T`. -/
-theorem pullStrat_mem_stratsLipL (T : E d ≃ᵃ[ℝ] E d) {K : Set (E d)} {n : ℕ} {σ : Strategy d} {L M : ℝ}
-    (hL : 0 ≤ L) (hT : ∀ y z, dist (T y) (T z) ≤ M * dist y z) (hσ : σ ∈ StratsLipL (T '' K) n L) :
-    pullStrat T σ ∈ StratsLipL K n (L * M) := by
-  refine ⟨pullStrat_mem_strats T hσ.1, fun t ht x o o' => ⟨?_, fun y hy z hz => ?_⟩⟩
-  · have h := (hσ.2 t ht (fun i => T (x i)) o o').1
-    show (fun z => σ t (fun i => T (x i)) o (T z)) = fun z => σ t (fun i => T (x i)) o' (T z)
-    rw [h]
-  · have h := (hσ.2 t ht (fun i => T (x i)) o o).2 (T y) ⟨y, hy, rfl⟩ (T z) ⟨z, hz, rfl⟩
-    calc |pullStrat T σ t x o y - pullStrat T σ t x o z| ≤ L * dist (T y) (T z) := h
-      _ ≤ L * (M * dist y z) := mul_le_mul_of_nonneg_left (hT y z) hL
-      _ = L * M * dist y z := by ring
 
 /-! ## Runs and regret -/
 

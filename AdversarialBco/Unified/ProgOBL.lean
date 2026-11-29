@@ -67,17 +67,6 @@ def RoomO (L : Layout) (nS nN nA : ℕ) : Prop := nS ≤ L.NS ∧ nN ≤ L.NN �
 
 /-! ## The contracts -/
 
-/-- **The setup contract.** From the environment after the machine's setup (`envSetup rD d`), `xinit L` ends in BL-O's
-invariant at round `0` with the first mode, the position bounded by `2^{C (W + 1)^k}`, within `C (W + E + 1)^k`
-units, on every input and world, for every exponent `E ≥ C (W + 1)^k`, with room `nS, nN, nA` in the layout. -/
-def SetupSpecO (xinit : Layout → XCmdO) (C k nS nN nA : ℕ) : Prop :=
-  ∀ (d : ℕ) (L : Layout) (w : WorldO d) (n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (E ℓa ℓ : ℕ),
-    InU d n δ r0 R0 → LayOK L d ℓa → RoomO L nS nN nA → C * (wU d n δ r0 R0 a + 1) ^ k ≤ E →
-    C * (wU d n δ r0 R0 a + E + 1) ^ k ≤ ℓ → C * (wU d n δ r0 R0 a + E + 1) ^ k < 2 ^ ℓa →
-    XRunsBO L (ctxU w n δ r0 R0 a) ℓa ℓ (xinit L) (envSetup rD d) (C * (wU d n δ r0 R0 a + E + 1) ^ k)
-      (fun σ => BLOInv L n (K0O d n δ r0 R0) E (cfgW d n δ r0 R0 a w) (modeO d n δ r0 R0 a w 0) 0 σ ∧
-        PosBnd (cfgV (cfgW d n δ r0 R0 a w)) (C * (wU d n δ r0 R0 a + 1) ^ k))
-
 /-- **BL-O's program** on the layout `L`. -/
 def progBLO (xinit xA xM xB : Layout → XCmdO) (L : Layout) : List InstrO :=
   progO (.seq (.base (xsetup L rD)) (xinit L)) (xA L) (xM L) (xB L)
@@ -318,10 +307,5 @@ theorem costOKO_mono {P : List InstrO} {w : WorldO d} {s0 : State d} {n : ℕ} {
 theorem spaceOKO_mono {P : List InstrO} {w : WorldO d} {s0 : State d} {n : ℕ} {B B' : ℝ}
     (h : SpaceOKO P w s0 n B) (hB : B ≤ B') : SpaceOKO P w s0 n B' := fun k hk =>
   spaceLE_mono (h k hk) hB
-
-/-! ## The contracts of BLOSpec.lean -/
-
-/-- The setup contract for some command and constants. -/
-def ProgSetupO : Prop := ∃ (xinit : Layout → XCmdO) (C k nS nN nA : ℕ), SetupSpecO xinit C k nS nN nA
 
 end AdversarialBco.Unified.ProgO

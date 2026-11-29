@@ -35,8 +35,6 @@ are in the modules named below; this file has the definitions and the statements
 **The mathematics** (`Prop`s):
 
 * `TestCert T Q a₀ η`: an accept puts the point in `Q`, a reject puts its gauge about `a₀` above `1 - η`.
-* `CmCert`: UNI-CM certifies the body `K` about `a` with `η = 3·2^{-k}/r₀` (an accept also puts the point in the
-  interior of `K`: `uni_cm_weakMem`).
 * `GaugeAcc`: `γ ≤ gaugeQ ≤ γ/(1 - η) + H/2^j` when `γ ≤ H` (UNI-GAUGE (b); with `H = 2‖y‖₁` certified by a cross
   check in a position with `B(0, 1)` inside, `H/2^j ≤ 2√d R 2^{-j} π(y)`, the factor `2√d` of m4).
   `GaugeCertEnd`: every upper end below `H` was accepted (UNI-GAUGE (a)).
@@ -188,13 +186,6 @@ def sepE (evN : (Fin d → ℤ) → ℤ) (Y0 : Fin d → ℤ) (E e1 eτ eL eu : 
 gauge about `a₀` above `1 - η`. -/
 def TestCert (T : (Fin d → ℚ) → Bool) (Q : Set (Fin d → ℝ)) (a0 : Fin d → ℝ) (η : ℝ) : Prop :=
   ∀ y : Fin d → ℚ, (T y = true → qR y ∈ Q) ∧ (T y = false → 1 - η < oGauge Q a0 (qR y))
-
-/-- UNI-CM certifies `K` about `a` with the band `3·2^{-k}/r₀`, for every weak membership oracle of a convex `K` with
-`B̄(a, r₀) ⊆ K`, at every precision `k`. -/
-def CmCert : Prop :=
-  ∀ (d : ℕ) (K : Set (E d)) (a : Fin d → ℚ) (r0 : ℚ) (k : ℕ) (orc : (Fin d → ℚ) → ℕ → Bool),
-    Convex ℝ K → 0 < r0 → Metric.closedBall (BitRAM.toE a) (r0 : ℝ) ⊆ K → BitRAMO.WeakMemOracle K orc →
-    TestCert (cmQ orc a r0 k) {x | WithLp.toLp 2 x ∈ K} (qR a) (3 * (2 : ℝ)⁻¹ ^ k / r0)
 
 /-- UNI-GAUGE (b): for a test certifying `Q` about `a₀` with a band `η < 1` and `H > 0` at least the gauge of `x`,
 `γ(x) ≤ gaugeQ ≤ γ(x)/(1 - η) + H/2^j`. -/
@@ -349,27 +340,6 @@ def GaugeDisj (g : GaugeLay) (S N : ℕ → Prop) (Ar : ℕ → ℕ → Prop) : 
 /-- The units of the gauge block with a test block of `Kt` units. -/
 def gaugeK (d j Kt : ℕ) : ℕ := 2 * (j + 1) * (Kt + 32 * d + 64)
 
-/-- The contract of the gauge block `gc`: for every test block `TB` for `T` (answer in `nt`, point in `atp`, points
-below `2^bt`) whose data `TDat` the writes of the gauge and of `TB` keep and whose frame avoids the gauge's cells,
-`gc TB` writes the upper counter of `gaugeIt T a₀ x H j` after `j` steps into `gout`, for `x = N/D`, `a₀ = Na/Da`,
-`H = Hn/Hd`, all below `2^b`, when `3b + j + 2 ≤ bt` and `bt + 4 ≤ ℓ`. -/
-def GaugeBlockOK (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (g : GaugeLay) (gc : XCmdO → XCmdO) : Prop :=
-  ∀ (TB : XCmdO) (TDat : Env d → Prop) (T : (Fin d → ℚ) → Bool) (Kt bt : ℕ) (St Nt : ℕ → Prop)
-    (Art : ℕ → ℕ → Prop) (σ : Env d) (D : ℤ) (N : Fin d → ℤ) (Da : ℤ) (Na : Fin d → ℤ) (Hn Hd : ℤ) (j b : ℕ),
-    LayOK L d ℓa → GaugeLay.OK L g → 1 ≤ d →
-    TestOK L XO ℓa ℓ TB TDat g.atp g.nt bt T Kt St Nt Art → GaugeDisj g St Nt Art →
-    Stable TDat (fun y => gaugeS g y ∨ St y) (fun j => gaugeN g j ∨ Nt j) (fun b k => gaugeAr g b k ∨ Art b k) →
-    TDat σ →
-    σ.arr g.ax 0 = D → (∀ i : Fin d, σ.arr g.ax (1 + (i : ℕ)) = N i) →
-    σ.arr g.aa 0 = Da → (∀ i : Fin d, σ.arr g.aa (1 + (i : ℕ)) = Na i) →
-    σ.sc g.cHn = Hn → σ.sc g.cHd = Hd → σ.nat g.nj = j → σ.sc g.c2j = 2 ^ j →
-    0 < D → 0 < Da → 0 < Hn → 0 < Hd → D < 2 ^ b → (∀ i, |N i| < 2 ^ b) → Da < 2 ^ b → (∀ i, |Na i| < 2 ^ b) →
-    Hn < 2 ^ b → Hd < 2 ^ b → 3 * b + j + 2 ≤ bt → bt + 4 ≤ ℓ → j + 1 < 2 ^ ℓa →
-    XRunsBO L XO ℓa ℓ (gc TB) σ (gaugeK d j Kt) (fun σ' =>
-      σ'.sc g.gout = ((gaugeIt T (ptDN Da Na) (ptDN D N) ((Hn : ℚ) / Hd) j j).2 : ℝ) ∧
-        FrameA (fun y => gaugeS g y ∨ St y) (fun j => gaugeN g j ∨ Nt j) (fun b k => gaugeAr g b k ∨ Art b k) σ σ' ∧
-        σ'.draws = σ.draws)
-
 /-! ### UNI-SEP -/
 
 /-- The cells of the SEP block: the base point `Y₀` in array `ay0` (entries `0, ..., d - 1`), the outputs `Y`, `G` in
@@ -433,26 +403,5 @@ def SepOut (s : SepLay) (r : Option ((Fin d → ℤ) × (Fin d → ℤ))) (σ' :
 /-- The units of the SEP block with an evaluator of `Kev` units: at most `d (6J + 5) + 2d` values, each with the
 point written in `O(d)` units. -/
 def sepK (d J Kev : ℕ) : ℕ := 16 * (d + 1) * (J + 1) * (Kev + 64 * d + 256)
-
-/-- The contract of the SEP block `sepc`: for every evaluator block `EV` (point in `aev`, value in `vout`) on the
-domain `SepDom` with values below `2^bv`, whose data `Dat` the writes of SEP and of `EV` keep and whose frame avoids
-SEP's cells, `sepc EV` writes the output of `sepE evN Y₀ E e₁ eτ eL eu` (or the failure flag) within `sepK d J Kev`
-units, for `J = eL + eτ + 3`, the grid fine enough, `Y₀` below `2^bY` and `E + eτ + eu + bY + bv + 8 ≤ ℓ`. -/
-def SepBlockOK (L : Layout) (XO : XCtxO d) (ℓa ℓ : ℕ) (s : SepLay) (sepc : XCmdO → XCmdO) : Prop :=
-  ∀ (EV : XCmdO) (Dat : Env d → Prop) (evN : (Fin d → ℤ) → ℤ) (Kev bv : ℕ) (Sev Nev : ℕ → Prop)
-    (Arev : ℕ → ℕ → Prop) (σ : Env d) (Y0 : Fin d → ℤ) (E e1 eτ eL eu bY : ℕ),
-    LayOK L d ℓa → SepLay.OK L s → 1 ≤ d →
-    EvalOK L XO ℓa ℓ EV Dat s.aev s.vout E (SepDom Y0 E e1) evN Kev Sev Nev Arev →
-    (∀ X, SepDom Y0 E e1 X → |evN X| < 2 ^ bv) → SepDisj s Sev Nev Arev →
-    Stable Dat (fun y => sepS s y ∨ Sev y) (fun j => sepN s j ∨ Nev j) (fun b k => sepAr s b k ∨ Arev b k) →
-    Dat σ →
-    (∀ i : Fin d, σ.arr s.ay0 i = Y0 i) → (∀ i, |Y0 i| < 2 ^ bY) →
-    σ.sc s.cE = 2 ^ E → σ.sc s.cL1 = 2 ^ (E - e1) → σ.sc s.cSh = 2 ^ (eτ + 4 + eL) →
-    σ.sc s.cA = 2 ^ (E + eτ + 1) → σ.sc s.cB = 2 ^ eu → σ.nat s.nJ = eL + eτ + 3 →
-    e1 + d * (2 * (eL + eτ + 3) + 6 + eτ + eL) ≤ E → E + eτ + eu + bY + bv + 8 ≤ ℓ → E + eτ + 8 < 2 ^ ℓa →
-    XRunsBO L XO ℓa ℓ (sepc EV) σ (sepK d (eL + eτ + 3) Kev) (fun σ' =>
-      SepOut s (sepE evN Y0 E e1 eτ eL eu) σ' ∧
-        FrameA (fun y => sepS s y ∨ Sev y) (fun j => sepN s j ∨ Nev j) (fun b k => sepAr s b k ∨ Arev b k) σ σ' ∧
-        σ'.draws = σ.draws)
 
 end AdversarialBco.Uni

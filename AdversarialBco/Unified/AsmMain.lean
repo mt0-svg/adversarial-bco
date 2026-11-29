@@ -40,34 +40,6 @@ open AdversarialBco.RealRAM (regretPts)
 
 /-! ## The named hypotheses -/
 
-/-- **(POS) for BL-O's record**: on every input in the run case and every environment with BL-O's windows, the
-position of the record is known before round `0` and good off an event of probability at most `δpos ≤ δ/4`. -/
-def PosRecO : Prop :=
-  ∀ (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (K : Set (E d)) (orc : (Fin d → ℚ) → ℕ → Bool)
-    (hI : InpU n δ r0 R0 a K orc), RunCaseO d n δ →
-    ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) (coin : Ω → ℕ → Bool) (loss : ℕ → Ω → E d → ℝ)
-      (noise : ℕ → Ω → ℝ) (h : NoisyAdv K n (DO d n δ r0 R0 a) (DO' d n δ r0 R0 a) μ coin loss noise),
-      ∃ δpos : ℝ, 0 ≤ δpos ∧ δpos ≤ (δ : ℝ) / 4 ∧
-        PosHypW (recO n δ r0 R0 a orc h hI.convex) (dBL d n δ) δpos
-
-/-- **(O4-M) for BL-O's record**: the shift of round `t` is measurable at `F*_t` jointly with P°'s mode, the advice
-at `𝓕 (t + 1)`. -/
-def MeasRecO : Prop :=
-  ∀ (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (K : Set (E d)) (orc : (Fin d → ℚ) → ℕ → Bool)
-    (hI : InpU n δ r0 R0 a K orc), RunCaseO d n δ →
-    ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) (coin : Ω → ℕ → Bool) (loss : ℕ → Ω → E d → ℝ)
-      (noise : ℕ → Ω → ℝ) (h : NoisyAdv K n (DO d n δ r0 R0 a) (DO' d n δ r0 R0 a) μ coin loss noise),
-      BLMeasW (recO n δ r0 R0 a orc h hI.convex)
-
-/-- **(O4), the bit clause for BL-O's record**: the soundness event `E_bits ∩ NoClip` fails with probability at most
-`δbits ≤ δ/8`. -/
-def BitsRecO : Prop :=
-  ∀ (d n : ℕ) (δ r0 R0 : ℚ) (a : Fin d → ℚ) (K : Set (E d)) (orc : (Fin d → ℚ) → ℕ → Bool)
-    (hI : InpU n δ r0 R0 a K orc), RunCaseO d n δ →
-    ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) (coin : Ω → ℕ → Bool) (loss : ℕ → Ω → E d → ℝ)
-      (noise : ℕ → Ω → ℝ) (h : NoisyAdv K n (DO d n δ r0 R0 a) (DO' d n δ r0 R0 a) μ coin loss noise),
-      ∃ δbits : ℝ, 0 ≤ δbits ∧ δbits ≤ (δ : ℝ) / 8 ∧ BitsHypW (recO n δ r0 R0 a orc h hI.convex) δbits
-
 /-- **UNI-MEAS**: on the environment's own space, the regret of a program whose plays of the rounds `t < n` lie in `K`
 is measurable. -/
 def RegMeasU : Prop :=

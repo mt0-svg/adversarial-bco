@@ -106,28 +106,6 @@ theorem cube_diam (hd : 1 ≤ d) :
 
 /-! ## The noise and the polytope -/
 
-theorem pastNoise_le (t : ℕ) : pastNoise t ≤ (inferInstance : MeasurableSpace (ℕ → ℝ)) :=
-  (Measurable.of_eval fun i : Fin t => measurable_pi_apply (i : ℕ)).comap_le
-
-/-- The noiseless game satisfies the noise hypothesis. -/
-theorem noiseOK_dirac : NoiseOK (Measure.dirac (0 : ℕ → ℝ)) := by
-  refine ⟨inferInstance, fun t => ⟨?_, ?_, ?_⟩⟩
-  · have hm : Measurable fun ε : ℕ → ℝ => Real.exp (ε t ^ 2) :=
-      Real.measurable_exp.comp ((measurable_pi_apply t).pow_const 2)
-    exact integrable_dirac' hm.stronglyMeasurable enorm_lt_top
-  · have h : (fun ε : ℕ → ℝ => ε t) =ᵐ[Measure.dirac 0] 0 := by
-      filter_upwards [ae_eq_dirac' (a := (0 : ℕ → ℝ)) (measurable_pi_apply t)] with ε hε
-      simpa using hε
-    exact (condExp_congr_ae h).trans (by rw [condExp_zero])
-  · have hm : Measurable fun ε : ℕ → ℝ => Real.exp (ε t ^ 2) :=
-      Real.measurable_exp.comp ((measurable_pi_apply t).pow_const 2)
-    have h : (fun ε : ℕ → ℝ => Real.exp (ε t ^ 2)) =ᵐ[Measure.dirac 0] fun _ => (1 : ℝ) := by
-      filter_upwards [ae_eq_dirac' (a := (0 : ℕ → ℝ)) hm] with ε hε
-      simpa using hε
-    filter_upwards [condExp_congr_ae (m := pastNoise t) h] with ε hε
-    rw [hε, condExp_const (pastNoise_le t)]
-    norm_num
-
 /-- A polytope is convex. -/
 theorem convex_polytope {m : ℕ} (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ) : Convex ℝ (polytope A b) := by
   have : polytope A b = ⋂ i, {x : E d | ∑ j, (A i j : ℝ) * x j ≤ (b i : ℝ)} := by
@@ -145,7 +123,6 @@ theorem convex_polytope {m : ℕ} (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m �
 #print axioms cube_ball
 #print axioms cube_diam
 #print axioms mem_cube_iff
-#print axioms noiseOK_dirac
 #print axioms convex_polytope
 
 end AdversarialBco.RealRAM.Conj1PolySanity

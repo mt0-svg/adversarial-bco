@@ -6,8 +6,8 @@ authors:
   - name: mt0-svg
 repository-code: "https://github.com/mt0-svg/adversarial-bco"
 license: Apache-2.0
-version: v2.4.0
-date-released: 2026-11-28
+version: v2.5.0
+date-released: 2026-11-29
 doi: 10.5281/zenodo.24115413
 keywords:
   - Lean 4

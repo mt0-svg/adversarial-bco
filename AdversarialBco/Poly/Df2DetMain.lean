@@ -107,41 +107,9 @@ structure DetBase {d : ℕ} (c : Df2Ctx d) (δ : ℝ) (π : Df2Path d) (m : ℕ)
   hap : ∀ s, ApSpec (c.ap s)
   adm : ∀ s < m, AdmLoss c.Kt (π.g s)
 
-/-- The hypotheses of DET: `DetBase` and the five events on the path. -/
-structure DetHyp {d : ℕ} (c : Df2Ctx d) (δ : ℝ) (π : Df2Path d) (m : ℕ) : Prop extends DetBase c δ π m where
-  evG : c.EvG π m
-  evY : c.EvY π m
-  evLQ : c.EvLQ π m
-  evSDF : c.EvSDF π m
-  evDQ : c.EvDQ π m
-
 namespace DetBase
 
 variable {d : ℕ} {c : Df2Ctx d} {δ : ℝ} {π : Df2Path d} {m : ℕ}
-
-/-- `DetBase` at the table of Theorem U, `c.p = df2oPar d c.n δ`, from `Df2SIFacts`: the arguments of the
-constructor before the parameters were lifted, in the same order. -/
-theorem ofOPar (L1 : Df2LayerOne) (W : LemmaW) (SI : Df2SIFacts) (hd : 1 ≤ d) (hn : 1 ≤ c.n) (hδ0 : 0 < δ)
-    (hδ1 : δ < 1) (hp : c.p = df2oPar d c.n δ) (heps : c.p.eps ≤ 1 / 2) (rows : Df2Rows c.p d c.n) (hm1 : 1 ≤ m)
-    (hmn : m ≤ c.n) (body : Df2Body d c.p.R c.Kt) (hap : ∀ s, ApSpec (c.ap s))
-    (adm : ∀ s < m, AdmLoss c.Kt (π.g s)) : DetBase c δ π m where
-  L1 := L1
-  W := W
-  SI g hg := by
-    rw [hp] at heps body ⊢
-    exact SI d c.n δ c.Kt g hd hn hδ0 hδ1 heps body hg
-  hd := hd
-  hn := hn
-  hδ0 := hδ0
-  hδ1 := hδ1
-  hpar := hp ▸ df2ParFix_oPar d c.n δ
-  heps := heps
-  rows := rows
-  hm1 := hm1
-  hmn := hmn
-  body := body
-  hap := hap
-  adm := adm
 
 /-! ### The stopping time -/
 
